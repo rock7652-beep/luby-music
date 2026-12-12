@@ -157,7 +157,7 @@ a{text-decoration:none;color:inherit;}
   margin:6px 0 2px;text-align:center;
 }
 .cd-day:first-child{margin-top:0;}
-.cd-day.summer{background:#5A4F3F;}
+.cd-day.winter{background:#5A4F3F;}
 .cd-opt{
   padding:12px 18px;cursor:pointer;font-size:0.93rem;color:#1A1A1A;
   display:flex;align-items:center;gap:12px;border-top:1px solid #F0EBE0;line-height:1.5;
@@ -306,7 +306,7 @@ html{scroll-behavior:smooth;}
     <div class="tabs course-tabs">
       <div class="tab active" data-course="group" onclick="switchCourseType('group')">
         <span class="ct-name">團體班</span>
-        <span class="ct-desc">固定時間 · 8 堂</span>
+        <span class="ct-desc">一般 7 堂・寒期 8 堂</span>
       </div>
       <div class="tab" data-course="private" onclick="switchCourseType('private')">
         <span class="ct-name">個別課</span>
@@ -336,6 +336,7 @@ html{scroll-behavior:smooth;}
          GROUP BODY：團體班專用流程（舊生續報 / 新生推薦 / 新生自選）
          ============================================================ -->
     <div id="groupBody">
+      <p style="text-align:center;line-height:1.7">2027 年 1–2 月團體班｜2/4–2/10 停課<br>寒期 A、B 班每週兩天，每天兩堂</p>
 
     <!-- 舊生 / 新生 -->
     <div class="tabs role-tabs">
@@ -359,7 +360,7 @@ html{scroll-behavior:smooth;}
       </div>
       <div class="fg"><label>下一期班別 <span class="req">*</span></label>
         <select id="fNextClass" onchange="onClassPick(this.value)">
-          <option value="">請選擇要續報的 11-12 月班別</option>
+          <option value="">請選擇要續報的 01-02 月班別</option>
         </select>
       </div>
     </div>
@@ -393,7 +394,7 @@ html{scroll-behavior:smooth;}
       <!-- 早鳥情緒文案 -->
       <div class="price-emotion">
         <div class="pe-text">趁現在，給自己一個開始的理由<br>少一點猶豫，多一點行動</div>
-        <div class="pe-tag">★ 即日起至 10/20 前報名 早鳥 95 折，系統自動計算 95 折</div>
+        <div class="pe-tag">★ 2026/12/20（含）前報名，系統自動計算早鳥 95 折</div>
       </div>
 
       <div class="bank-box">
@@ -520,14 +521,6 @@ html{scroll-behavior:smooth;}
  * 若要替換來源，可改為 fetch('/api/classes') 或 inline。
  * ========================================================= */
 const currentClassData=[
-{id:1,name:'吉他入門',level:'入門',day:'週一',time:'18:00',startDate:'8/31',endDate:'10/19',teacher:'張鈺君',lessons:8,price:3600},{id:2,name:'吉他中級 #2',level:'中級',day:'週一',time:'19:00',startDate:'8/31',endDate:'10/19',teacher:'曾筠藩',lessons:8,price:4400},{id:3,name:'吉他中級 #3',level:'中級',day:'週一',time:'19:00',startDate:'8/31',endDate:'10/19',teacher:'張鈺君',lessons:8,price:4400},{id:4,name:'吉他初級',level:'初級',day:'週一',time:'20:00',startDate:'8/31',endDate:'10/19',teacher:'張鈺君',lessons:8,price:3600},{id:5,name:'進階彈唱 #4',level:'進階彈唱',day:'週一',time:'21:00',startDate:'8/31',endDate:'10/19',teacher:'張鈺君',lessons:8,price:4800},
-{id:6,name:'樂理編曲 #4',level:'樂理編曲',day:'週二',time:'18:00',startDate:'9/1',endDate:'10/20',teacher:'張鈺君',lessons:8,price:5200},{id:7,name:'進階彈唱 #3',level:'進階彈唱',day:'週二',time:'19:00',startDate:'9/1',endDate:'10/20',teacher:'詹俊皓',lessons:8,price:4800},{id:8,name:'進階彈唱 #6',level:'進階彈唱',day:'週二',time:'19:00',startDate:'9/1',endDate:'10/20',teacher:'吳興儒',lessons:8,price:4800},{id:9,name:'樂理編曲 #5',level:'樂理編曲',day:'週二',time:'19:00',startDate:'9/1',endDate:'10/20',teacher:'張鈺君',lessons:8,price:5200},{id:10,name:'進階彈唱 #1',level:'進階彈唱',day:'週二',time:'20:00',startDate:'9/1',endDate:'10/20',teacher:'江松霖',lessons:8,price:4800},{id:11,name:'進階彈唱 #4',level:'進階彈唱',day:'週二',time:'20:00',startDate:'9/1',endDate:'10/20',teacher:'張鈺君',lessons:8,price:4800},
-{id:12,name:'吉他初級',level:'初級',day:'週三',time:'18:00',startDate:'9/2',endDate:'10/21',teacher:'張鈺君',lessons:8,price:3600},{id:13,name:'進階彈唱 #3',level:'進階彈唱',day:'週三',time:'20:00',startDate:'9/2',endDate:'10/21',teacher:'張鈺君',lessons:8,price:4800},{id:14,name:'樂理編曲 #8',level:'樂理編曲',day:'週三',time:'20:00',startDate:'9/2',endDate:'10/21',teacher:'吳興儒',lessons:8,price:5200},{id:15,name:'吉他中級 #1',level:'中級',day:'週三',time:'21:00',startDate:'9/2',endDate:'10/21',teacher:'張鈺君',lessons:8,price:4400},
-{id:16,name:'吉他入門',level:'入門',day:'週四',time:'19:00',startDate:'9/3',endDate:'10/22',teacher:'詹俊皓',lessons:8,price:3600},{id:17,name:'進階彈唱 #2',level:'進階彈唱',day:'週四',time:'19:00',startDate:'9/3',endDate:'10/22',teacher:'張鈺君',lessons:8,price:4800},{id:18,name:'樂理編曲 #3',level:'樂理編曲',day:'週四',time:'19:00',startDate:'9/3',endDate:'10/22',teacher:'吳興儒',lessons:8,price:5200},{id:19,name:'吉他中級 #2',level:'中級',day:'週四',time:'20:00',startDate:'9/3',endDate:'10/22',teacher:'吳興儒',lessons:8,price:4400},{id:20,name:'進階彈唱 #3',level:'進階彈唱',day:'週四',time:'20:00',startDate:'9/3',endDate:'10/22',teacher:'張鈺君',lessons:8,price:4800},{id:21,name:'進階彈唱 #6',level:'進階彈唱',day:'週四',time:'20:00',startDate:'9/3',endDate:'10/22',teacher:'詹俊皓',lessons:8,price:4800},
-{id:22,name:'吉他中級 #2',level:'中級',day:'週五',time:'19:00',startDate:'9/4',endDate:'10/23',teacher:'張鈺君',lessons:8,price:4400},{id:23,name:'吉他初級',level:'初級',day:'週五',time:'19:00',startDate:'9/4',endDate:'10/23',teacher:'吳興儒',lessons:8,price:3600},{id:24,name:'樂理編曲 #7',level:'樂理編曲',day:'週五',time:'20:00',startDate:'9/4',endDate:'10/23',teacher:'張鈺君',lessons:8,price:5200},
-{id:25,name:'樂理編曲 #5',level:'樂理編曲',day:'週六',time:'10:00',startDate:'9/5',endDate:'10/24',teacher:'張鈺君',lessons:8,price:5200},{id:26,name:'樂理編曲 #4',level:'樂理編曲',day:'週六',time:'11:00',startDate:'9/5',endDate:'10/24',teacher:'張鈺君',lessons:8,price:5200},{id:27,name:'吉他中級 #2',level:'中級',day:'週六',time:'12:00',startDate:'9/5',endDate:'10/24',teacher:'張鈺君',lessons:8,price:4400},{id:28,name:'進階彈唱 #5',level:'進階彈唱',day:'週六',time:'12:00',startDate:'9/5',endDate:'10/24',teacher:'吳興儒',lessons:8,price:4800},{id:29,name:'吉他中級 #3',level:'中級',day:'週六',time:'13:00',startDate:'9/5',endDate:'10/24',teacher:'張鈺君',lessons:8,price:4400},{id:30,name:'進階彈唱 #1',level:'進階彈唱',day:'週六',time:'13:00',startDate:'9/5',endDate:'10/24',teacher:'吳興儒',lessons:8,price:4800},{id:31,name:'進階彈唱 #5',level:'進階彈唱',day:'週六',time:'15:00',startDate:'9/5',endDate:'10/24',teacher:'張鈺君',lessons:8,price:4800},{id:32,name:'吉他入門',level:'入門',day:'週六',time:'16:00',startDate:'9/5',endDate:'10/24',teacher:'曾筠藩',lessons:8,price:3600},{id:33,name:'吉他初級',level:'初級',day:'週六',time:'16:00',startDate:'9/5',endDate:'10/24',teacher:'張鈺君',lessons:8,price:3600},{id:34,name:'吉他中級 #1',level:'中級',day:'週六',time:'17:00',startDate:'9/5',endDate:'10/24',teacher:'曾筠藩',lessons:8,price:4400},{id:35,name:'進階彈唱 #2',level:'進階彈唱',day:'週六',time:'17:00',startDate:'9/5',endDate:'10/24',teacher:'張鈺君',lessons:8,price:4800}
-];
-const nextClassData=[
 {"id":1,"name":"吉他入門","level":"入門","day":"週一","time":"19:00","startDate":"11/2","endDate":"12/21","teacher":"張鈺君","lessons":8,"price":3600},
 {"id":2,"name":"吉他中級 #3","level":"中級","day":"週一","time":"19:00","startDate":"11/2","endDate":"12/21","teacher":"曾筠藩","lessons":8,"price":4400},
 {"id":3,"name":"吉他中級 #1","level":"中級","day":"週一","time":"20:00","startDate":"11/2","endDate":"12/21","teacher":"張鈺君","lessons":8,"price":4400},
@@ -564,6 +557,45 @@ const nextClassData=[
 {"id":34,"name":"吉他中級 #2","level":"中級","day":"週六","time":"17:00","startDate":"11/7","endDate":"12/26","teacher":"曾筠藩","lessons":8,"price":4400},
 {"id":35,"name":"進階彈唱 #3","level":"進階彈唱","day":"週六","time":"17:00","startDate":"11/7","endDate":"12/26","teacher":"張鈺君","lessons":8,"price":4800}
 ];
+const nextClassData=[
+{"id":1,"name":"吉他初級","level":"初級","day":"週一","time":"19:00","startDate":"1/4","endDate":"2/22","teacher":"張鈺君","lessons":7,"price":3150},
+{"id":2,"name":"吉他中級 #2","level":"中級","day":"週一","time":"20:00","startDate":"1/4","endDate":"2/22","teacher":"張鈺君","lessons":7,"price":3850},
+{"id":3,"name":"進階彈唱 #6","level":"進階彈唱","day":"週一","time":"21:00","startDate":"1/4","endDate":"2/22","teacher":"張鈺君","lessons":7,"price":4200},
+{"id":4,"name":"吉他初級","level":"初級","day":"週二","time":"18:00","startDate":"1/5","endDate":"2/23","teacher":"張鈺君","lessons":7,"price":3150},
+{"id":5,"name":"進階彈唱 #5","level":"進階彈唱","day":"週二","time":"19:00","startDate":"1/5","endDate":"2/23","teacher":"詹俊皓","lessons":7,"price":4200},
+{"id":6,"name":"進階彈唱 #6","level":"進階彈唱","day":"週二","time":"19:00","startDate":"1/5","endDate":"2/23","teacher":"吳興儒","lessons":7,"price":4200},
+{"id":7,"name":"樂理編曲 #5","level":"樂理編曲","day":"週二","time":"19:00","startDate":"1/5","endDate":"2/23","teacher":"張鈺君","lessons":7,"price":4550},
+{"id":8,"name":"進階彈唱 #5","level":"進階彈唱","day":"週二","time":"20:00","startDate":"1/5","endDate":"2/23","teacher":"張鈺君","lessons":7,"price":4200},
+{"id":9,"name":"吉他入門","level":"入門","day":"週二","time":"21:00","startDate":"1/5","endDate":"2/23","teacher":"曾筠藩","lessons":7,"price":3150},
+{"id":10,"name":"吉他中級 #2","level":"中級","day":"週三","time":"18:00","startDate":"1/6","endDate":"2/24","teacher":"張鈺君","lessons":7,"price":3850},
+{"id":11,"name":"吉他中級 #1","level":"中級","day":"週三","time":"19:00","startDate":"1/6","endDate":"2/24","teacher":"張鈺君","lessons":7,"price":3850},
+{"id":12,"name":"進階彈唱 #4","level":"進階彈唱","day":"週三","time":"20:00","startDate":"1/6","endDate":"2/24","teacher":"張鈺君","lessons":7,"price":4200},
+{"id":13,"name":"樂理編曲 #8","level":"樂理編曲","day":"週三","time":"20:00","startDate":"1/6","endDate":"2/24","teacher":"吳興儒","lessons":7,"price":4550},
+{"id":14,"name":"吉他中級 #3","level":"中級","day":"週三","time":"21:00","startDate":"1/6","endDate":"2/24","teacher":"張鈺君","lessons":7,"price":3850},
+{"id":15,"name":"吉他入門","level":"入門","day":"週四","time":"19:00","startDate":"1/7","endDate":"2/25","teacher":"張鈺君","lessons":7,"price":3150},
+{"id":16,"name":"吉他中級 #1","level":"中級","day":"週四","time":"19:00","startDate":"1/7","endDate":"2/25","teacher":"詹俊皓","lessons":7,"price":3850},
+{"id":17,"name":"樂理編曲 #5","level":"樂理編曲","day":"週四","time":"19:00","startDate":"1/7","endDate":"2/25","teacher":"吳興儒","lessons":7,"price":4550},
+{"id":18,"name":"吉他初級","level":"初級","day":"週四","time":"20:00","startDate":"1/7","endDate":"2/25","teacher":"吳興儒","lessons":7,"price":3150},
+{"id":19,"name":"進階彈唱 #4","level":"進階彈唱","day":"週四","time":"20:00","startDate":"1/7","endDate":"2/25","teacher":"張鈺君","lessons":7,"price":4200},
+{"id":20,"name":"進階彈唱 #6","level":"進階彈唱","day":"週四","time":"20:00","startDate":"1/7","endDate":"2/25","teacher":"詹俊皓","lessons":7,"price":4200},
+{"id":21,"name":"吉他中級 #2","level":"中級","day":"週五","time":"19:00","startDate":"1/8","endDate":"2/26","teacher":"吳興儒","lessons":7,"price":3850},
+{"id":22,"name":"進階彈唱 #1","level":"進階彈唱","day":"週五","time":"19:00","startDate":"1/8","endDate":"2/26","teacher":"張鈺君","lessons":7,"price":4200},
+{"id":23,"name":"樂理編曲 #7","level":"樂理編曲","day":"週五","time":"20:00","startDate":"1/8","endDate":"2/26","teacher":"張鈺君","lessons":7,"price":4550},
+{"id":24,"name":"樂理編曲 #5","level":"樂理編曲","day":"週六","time":"10:00","startDate":"1/9","endDate":"2/27","teacher":"張鈺君","lessons":7,"price":4550},
+{"id":25,"name":"樂理編曲 #5","level":"樂理編曲","day":"週六","time":"11:00","startDate":"1/9","endDate":"2/27","teacher":"張鈺君","lessons":7,"price":4550},
+{"id":26,"name":"吉他中級 #4","level":"中級","day":"週六","time":"12:00","startDate":"1/9","endDate":"2/27","teacher":"張鈺君","lessons":7,"price":3850},
+{"id":27,"name":"樂理編曲 #1","level":"樂理編曲","day":"週六","time":"12:00","startDate":"1/9","endDate":"2/27","teacher":"吳興儒","lessons":7,"price":4550},
+{"id":28,"name":"進階彈唱 #1","level":"進階彈唱","day":"週六","time":"13:00","startDate":"1/9","endDate":"2/27","teacher":"張鈺君","lessons":7,"price":4200},
+{"id":29,"name":"進階彈唱 #3","level":"進階彈唱","day":"週六","time":"13:00","startDate":"1/9","endDate":"2/27","teacher":"吳興儒","lessons":7,"price":4200},
+{"id":30,"name":"吉他中級 #2","level":"中級","day":"週六","time":"14:00","startDate":"1/9","endDate":"2/27","teacher":"曾筠藩","lessons":7,"price":3850},
+{"id":31,"name":"吉他入門","level":"入門","day":"週六","time":"15:00","startDate":"1/9","endDate":"2/27","teacher":"曾筠藩","lessons":7,"price":3150},
+{"id":32,"name":"吉他初級","level":"初級","day":"週六","time":"15:00","startDate":"1/9","endDate":"2/27","teacher":"張鈺君","lessons":7,"price":3150},
+{"id":33,"name":"吉他中級 #1","level":"中級","day":"週六","time":"16:00","startDate":"1/9","endDate":"2/27","teacher":"曾筠藩","lessons":7,"price":3850},
+{"id":34,"name":"吉他中級 #2","level":"中級","day":"週六","time":"16:00","startDate":"1/9","endDate":"2/27","teacher":"張鈺君","lessons":7,"price":3850},
+{"id":35,"name":"吉他中級 #3","level":"中級","day":"週六","time":"17:00","startDate":"1/9","endDate":"2/27","teacher":"曾筠藩","lessons":7,"price":3850},
+{"id":36,"name":"寒期A（每天 2 堂）","level":"寒期班","type":"winter","day":"週二、週四","time":"15:00","startDate":"1/21","endDate":"2/2","teacher":"張鈺君","lessons":8,"price":3600},
+{"id":37,"name":"寒期B（每天 2 堂）","level":"寒期班","type":"winter","day":"週三、週五","time":"14:00","startDate":"1/22","endDate":"2/3","teacher":"吳興儒","lessons":8,"price":3600}
+];
 
 /* =========================================================
  * State
@@ -572,13 +604,13 @@ let courseType='group'; // 'group' | 'private' | 'custom'
 let mode='returning';   // 'returning' | 'new'  (group 模式內)
 let pickMode='quiz';    // 'quiz' | 'manual'  (group + 新生模式內)
 let selectedClass=null; // 下一期班別 {id,name,level,day,time,...}
-let selectedOriginClass=null; // 目前原上課班別（09-10）
+let selectedOriginClass=null; // 目前原上課班別（11-12）
 
 /* =========================================================
- * 折扣規則：即日起至 2026-10-20 23:59:59 (UTC+8 台灣時間) → 95 折；之後 → 原價
+ * 折扣規則：即日起至 2026-12-20 23:59:59 (UTC+8 台灣時間) → 95 折；之後 → 原價
  * 下一期課表更新時，記得同步調整 EARLY_BIRD_DEADLINE 與畫面文案。
  * ========================================================= */
-const EARLY_BIRD_DEADLINE=new Date(Date.UTC(2026,9,20,15,59,59)); // 2026-10-20 23:59:59 UTC+8
+const EARLY_BIRD_DEADLINE=new Date(Date.UTC(2026,11,20,15,59,59,999)); // 2026-12-20 23:59:59 UTC+8
 function calcPrice(basePrice, today){
   const now=today||new Date();
   const isEarlyBird=now<=EARLY_BIRD_DEADLINE;
@@ -772,11 +804,11 @@ function renderSelectedClass(){
 function initDropdowns(){
   const groupOpts=(sel,data)=>{
     const byDay={};
-    const summer=[];
+    const winter=[];
     const dateRange=c=>[c.startDate,c.endDate].map(d=>d.split('/').map(n=>n.padStart(2,'0')).join('/')).join('-');
     const dayHint=day=>'（'+day.replaceAll('週','')+'）';
     data.forEach(c=>{
-      if(c.type==='summer'){summer.push(c);return;}
+      if(c.type==='winter'){winter.push(c);return;}
       (byDay[c.day]=byDay[c.day]||[]).push(c);
     });
     const order=['週一','週二','週三','週四','週五','週六','週日'];
@@ -793,9 +825,9 @@ function initDropdowns(){
       });
       sel.appendChild(og);
     });
-    if(summer.length){
-      const og=document.createElement('optgroup');og.label='暑期班・密集 18 堂';
-      summer.forEach(c=>{
+    if(winter.length){
+      const og=document.createElement('optgroup');og.label='寒期班・密集 8 堂';
+      winter.forEach(c=>{
         const o=document.createElement('option');
         o.value=c.id;
         o.textContent=dateRange(c)+dayHint(c.day)+' '+c.name+' '+c.time+'（'+c.teacher+'）';
@@ -826,7 +858,7 @@ function buildCustomDropdown(sel){
   Array.from(sel.children).forEach(node=>{
     if(node.tagName==='OPTGROUP'){
       const dh=document.createElement('div');dh.className='cd-day';
-      if(/暑期/.test(node.label))dh.classList.add('summer');
+      if(/寒期/.test(node.label))dh.classList.add('winter');
       dh.textContent=node.label;
       panel.appendChild(dh);
       Array.from(node.children).forEach(opt=>{
