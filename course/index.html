@@ -762,6 +762,17 @@ function initDropdowns(){
     });
     const order=['週一','週二','週三','週四','週五','週六','週日'];
     sel.innerHTML='<option value="">'+sel.options[0].text+'</option>';
+    if(winter.length){
+      const og=document.createElement('optgroup');og.label='寒期班・密集 8 堂';
+      winter.forEach(c=>{
+        const o=document.createElement('option');
+        o.value=c.id;
+        o.textContent=dateRange(c)+dayHint(c.day)+' '+c.name+' '+c.time+'（'+c.teacher+'）';
+        o.dataset.date=dateRange(c);o.dataset.dayHint=dayHint(c.day);o.dataset.time=c.time;o.dataset.name=c.name;o.dataset.tea=c.teacher;
+        og.appendChild(o);
+      });
+      sel.appendChild(og);
+    }
     order.forEach(day=>{
       if(!byDay[day])return;
       const og=document.createElement('optgroup');og.label=day;
@@ -774,17 +785,6 @@ function initDropdowns(){
       });
       sel.appendChild(og);
     });
-    if(winter.length){
-      const og=document.createElement('optgroup');og.label='寒期班・密集 8 堂';
-      winter.forEach(c=>{
-        const o=document.createElement('option');
-        o.value=c.id;
-        o.textContent=dateRange(c)+dayHint(c.day)+' '+c.name+' '+c.time+'（'+c.teacher+'）';
-        o.dataset.date=dateRange(c);o.dataset.dayHint=dayHint(c.day);o.dataset.time=c.time;o.dataset.name=c.name;o.dataset.tea=c.teacher;
-        og.appendChild(o);
-      });
-      sel.appendChild(og);
-    }
   };
   groupOpts(document.getElementById('fNextClass'),nextClassData);
   groupOpts(document.getElementById('fManualClass'),nextClassData);
