@@ -350,14 +350,8 @@ html{scroll-behavior:smooth;}
       </div>
     </div>
 
-    <!-- 舊生：原時段與下一期班別 -->
+    <!-- 舊生：下一期班別 -->
     <div id="returningSection">
-      <div class="fg"><label>原上課時段 <span class="req">*</span></label>
-        <select id="fOriginClass" onchange="onOriginClassPick(this.value)">
-          <option value="">請選擇你目前上課的班別</option>
-        </select>
-        <div class="hint">姓名與電話將由門市人工核對，找不到的班別也可以先聯絡 LINE。</div>
-      </div>
       <div class="fg"><label>下一期班別 <span class="req">*</span></label>
         <select id="fNextClass" onchange="onClassPick(this.value)">
           <option value="">請選擇要續報的 01-02 月班別</option>
@@ -520,43 +514,6 @@ html{scroll-behavior:smooth;}
  * classData：暫存於前端，與 index.html 主系統同步維護。
  * 若要替換來源，可改為 fetch('/api/classes') 或 inline。
  * ========================================================= */
-const currentClassData=[
-{"id":1,"name":"吉他入門","level":"入門","day":"週一","time":"19:00","startDate":"11/2","endDate":"12/21","teacher":"張鈺君","lessons":8,"price":3600},
-{"id":2,"name":"吉他中級 #3","level":"中級","day":"週一","time":"19:00","startDate":"11/2","endDate":"12/21","teacher":"曾筠藩","lessons":8,"price":4400},
-{"id":3,"name":"吉他中級 #1","level":"中級","day":"週一","time":"20:00","startDate":"11/2","endDate":"12/21","teacher":"張鈺君","lessons":8,"price":4400},
-{"id":4,"name":"進階彈唱 #5","level":"進階彈唱","day":"週一","time":"21:00","startDate":"11/2","endDate":"12/21","teacher":"張鈺君","lessons":8,"price":4800},
-{"id":5,"name":"吉他入門","level":"入門","day":"週二","time":"18:00","startDate":"11/3","endDate":"12/22","teacher":"張鈺君","lessons":8,"price":3600},
-{"id":6,"name":"進階彈唱 #4","level":"進階彈唱","day":"週二","time":"19:00","startDate":"11/3","endDate":"12/22","teacher":"詹俊皓","lessons":8,"price":4800},
-{"id":7,"name":"樂理編曲 #1","level":"樂理編曲","day":"週二","time":"19:00","startDate":"11/3","endDate":"12/22","teacher":"吳興儒","lessons":8,"price":5200},
-{"id":8,"name":"樂理編曲 #5","level":"樂理編曲","day":"週二","time":"19:00","startDate":"11/3","endDate":"12/22","teacher":"張鈺君","lessons":8,"price":5200},
-{"id":9,"name":"進階彈唱 #2","level":"進階彈唱","day":"週二","time":"20:00","startDate":"11/3","endDate":"12/22","teacher":"江松霖","lessons":8,"price":4800},
-{"id":10,"name":"進階彈唱 #4","level":"進階彈唱","day":"週二","time":"20:00","startDate":"11/3","endDate":"12/22","teacher":"張鈺君","lessons":8,"price":4800},
-{"id":11,"name":"吉他中級 #1","level":"中級","day":"週三","time":"18:00","startDate":"11/4","endDate":"12/23","teacher":"張鈺君","lessons":8,"price":4400},
-{"id":12,"name":"吉他初級","level":"初級","day":"週三","time":"19:00","startDate":"11/4","endDate":"12/23","teacher":"張鈺君","lessons":8,"price":3600},
-{"id":13,"name":"進階彈唱 #3","level":"進階彈唱","day":"週三","time":"20:00","startDate":"11/4","endDate":"12/23","teacher":"張鈺君","lessons":8,"price":4800},
-{"id":14,"name":"樂理編曲 #8","level":"樂理編曲","day":"週三","time":"20:00","startDate":"11/4","endDate":"12/23","teacher":"吳興儒","lessons":8,"price":5200},
-{"id":15,"name":"吉他中級 #2","level":"中級","day":"週三","time":"21:00","startDate":"11/4","endDate":"12/23","teacher":"張鈺君","lessons":8,"price":4400},
-{"id":16,"name":"吉他初級","level":"初級","day":"週四","time":"19:00","startDate":"11/5","endDate":"12/24","teacher":"詹俊皓","lessons":8,"price":3600},
-{"id":17,"name":"樂理編曲 #4","level":"樂理編曲","day":"週四","time":"19:00","startDate":"11/5","endDate":"12/24","teacher":"吳興儒","lessons":8,"price":5200},
-{"id":18,"name":"吉他入門","level":"入門","day":"週四","time":"20:00","startDate":"11/5","endDate":"12/24","teacher":"吳興儒","lessons":8,"price":3600},
-{"id":19,"name":"進階彈唱 #3","level":"進階彈唱","day":"週四","time":"20:00","startDate":"11/5","endDate":"12/24","teacher":"張鈺君","lessons":8,"price":4800},
-{"id":20,"name":"樂理編曲 #1","level":"樂理編曲","day":"週四","time":"20:00","startDate":"11/5","endDate":"12/24","teacher":"詹俊皓","lessons":8,"price":5200},
-{"id":21,"name":"吉他中級 #1","level":"中級","day":"週五","time":"19:00","startDate":"11/6","endDate":"12/25","teacher":"吳興儒","lessons":8,"price":4400},
-{"id":22,"name":"吉他中級 #4","level":"中級","day":"週五","time":"19:00","startDate":"11/6","endDate":"12/25","teacher":"張鈺君","lessons":8,"price":4400},
-{"id":23,"name":"樂理編曲 #7","level":"樂理編曲","day":"週五","time":"20:00","startDate":"11/6","endDate":"12/25","teacher":"張鈺君","lessons":8,"price":5200},
-{"id":24,"name":"樂理編曲 #5","level":"樂理編曲","day":"週六","time":"10:00","startDate":"11/7","endDate":"12/26","teacher":"張鈺君","lessons":8,"price":5200},
-{"id":25,"name":"樂理編曲 #5","level":"樂理編曲","day":"週六","time":"11:00","startDate":"11/7","endDate":"12/26","teacher":"張鈺君","lessons":8,"price":5200},
-{"id":26,"name":"吉他中級 #3","level":"中級","day":"週六","time":"12:00","startDate":"11/7","endDate":"12/26","teacher":"張鈺君","lessons":8,"price":4400},
-{"id":27,"name":"進階彈唱 #6","level":"進階彈唱","day":"週六","time":"12:00","startDate":"11/7","endDate":"12/26","teacher":"吳興儒","lessons":8,"price":4800},
-{"id":28,"name":"吉他中級 #4","level":"中級","day":"週六","time":"13:00","startDate":"11/7","endDate":"12/26","teacher":"張鈺君","lessons":8,"price":4400},
-{"id":29,"name":"進階彈唱 #2","level":"進階彈唱","day":"週六","time":"13:00","startDate":"11/7","endDate":"12/26","teacher":"吳興儒","lessons":8,"price":4800},
-{"id":30,"name":"吉他中級 #1","level":"中級","day":"週六","time":"14:00","startDate":"11/7","endDate":"12/26","teacher":"曾筠藩","lessons":8,"price":4400},
-{"id":31,"name":"吉他入門","level":"入門","day":"週六","time":"15:00","startDate":"11/7","endDate":"12/26","teacher":"張鈺君","lessons":8,"price":3600},
-{"id":32,"name":"吉他初級","level":"初級","day":"週六","time":"16:00","startDate":"11/7","endDate":"12/26","teacher":"曾筠藩","lessons":8,"price":3600},
-{"id":33,"name":"吉他中級 #1","level":"中級","day":"週六","time":"16:00","startDate":"11/7","endDate":"12/26","teacher":"張鈺君","lessons":8,"price":4400},
-{"id":34,"name":"吉他中級 #2","level":"中級","day":"週六","time":"17:00","startDate":"11/7","endDate":"12/26","teacher":"曾筠藩","lessons":8,"price":4400},
-{"id":35,"name":"進階彈唱 #3","level":"進階彈唱","day":"週六","time":"17:00","startDate":"11/7","endDate":"12/26","teacher":"張鈺君","lessons":8,"price":4800}
-];
 const nextClassData=[
 {"id":1,"name":"吉他初級","level":"初級","day":"週一","time":"19:00","startDate":"1/4","endDate":"2/22","teacher":"張鈺君","lessons":7,"price":3150},
 {"id":2,"name":"吉他中級 #2","level":"中級","day":"週一","time":"20:00","startDate":"1/4","endDate":"2/22","teacher":"張鈺君","lessons":7,"price":3850},
@@ -604,7 +561,6 @@ let courseType='group'; // 'group' | 'private' | 'custom'
 let mode='returning';   // 'returning' | 'new'  (group 模式內)
 let pickMode='quiz';    // 'quiz' | 'manual'  (group + 新生模式內)
 let selectedClass=null; // 下一期班別 {id,name,level,day,time,...}
-let selectedOriginClass=null; // 目前原上課班別（11-12）
 
 /* =========================================================
  * 折扣規則：即日起至 2026-12-20 23:59:59 (UTC+8 台灣時間) → 95 折；之後 → 原價
@@ -679,11 +635,9 @@ function switchCourseType(c){
   document.getElementById('fgGroupSize').style.display=(c==='custom')?'block':'none';
   // 清空跨類型殘留
   selectedClass=null;
-  selectedOriginClass=null;
-  document.getElementById('fOriginClass').value='';
   document.getElementById('fNextClass').value='';
   document.getElementById('fManualClass').value='';
-  cdRefresh('fOriginClass');cdRefresh('fNextClass');cdRefresh('fManualClass');
+  cdRefresh('fNextClass');cdRefresh('fManualClass');
   // chip 清空（切到 group 時把 private/custom 的 chip 重置）
   document.querySelectorAll('#customBody .chip input, #cgHasGuitarG input').forEach(inp=>{inp.checked=false;inp.closest('.chip').classList.remove('selected');});
   renderSelectedClass();
@@ -727,11 +681,9 @@ function switchMode(m){
   document.getElementById('newSection').style.display=(m==='new')?'block':'none';
   // 切換 mode 時清空已選
   selectedClass=null;
-  selectedOriginClass=null;
-  document.getElementById('fOriginClass').value='';
   document.getElementById('fNextClass').value='';
   document.getElementById('fManualClass').value='';
-  cdRefresh('fOriginClass');cdRefresh('fNextClass');cdRefresh('fManualClass');
+  cdRefresh('fNextClass');cdRefresh('fManualClass');
   if(m==='new')initQuiz();
   renderSelectedClass();
 }
@@ -756,9 +708,6 @@ function onClassPick(id){
   if(!c){selectedClass=null;renderSelectedClass();return;}
   selectedClass=c;
   renderSelectedClass();
-}
-function onOriginClassPick(id){
-  selectedOriginClass=currentClassData.find(x=>String(x.id)===String(id))||null;
 }
 
 function renderSelectedClass(){
@@ -837,10 +786,8 @@ function initDropdowns(){
       sel.appendChild(og);
     }
   };
-  groupOpts(document.getElementById('fOriginClass'),currentClassData);
   groupOpts(document.getElementById('fNextClass'),nextClassData);
   groupOpts(document.getElementById('fManualClass'),nextClassData);
-  buildCustomDropdown(document.getElementById('fOriginClass'));
   buildCustomDropdown(document.getElementById('fNextClass'));
   buildCustomDropdown(document.getElementById('fManualClass'));
 }
@@ -939,7 +886,6 @@ async function submitForm(){
     const last4=document.getElementById('fLast4').value.trim();
     const note=document.getElementById('fNote').value.trim();
     const hasGuitar=(document.querySelector('#cgHasGuitarG input:checked')||{}).value||'';
-    if(mode==='returning'&&!selectedOriginClass)return showAlert('請選擇原上課時段');
     if(!selectedClass)return showAlert(mode==='returning'?'請選擇下一期班別':'請選擇班別');
     if(!hasGuitar)return showAlert('請選擇是否有吉他');
     if(!/^\d{4}$/.test(last4))return showAlert('請輸入轉帳末四碼（4 位數字）');
@@ -947,10 +893,10 @@ async function submitForm(){
     Object.assign(payload,{
       studentType:mode,                    // 'returning' | 'new'
       pickMode:mode==='new'?pickMode:null, // 'quiz' | 'manual' | null
-      originClassId:mode==='returning'?selectedOriginClass.id:null,
-      originClassName:mode==='returning'?selectedOriginClass.name:null,
-      originClassDay:mode==='returning'?selectedOriginClass.day:null,
-      originClassTime:mode==='returning'?selectedOriginClass.time:null,
+      originClassId:null,
+      originClassName:null,
+      originClassDay:null,
+      originClassTime:null,
       classId:selectedClass.id,
       className:selectedClass.name,
       classLevel:selectedClass.level,
@@ -1025,13 +971,12 @@ function goToSuccess(){
   window.scrollTo({top:0,behavior:'instant'});
 }
 function resetAndBack(){
-  ['fName','fPhone','fLast4','fNote','fNoteCustom','fOriginClass','fNextClass','fManualClass'].forEach(id=>{
+  ['fName','fPhone','fLast4','fNote','fNoteCustom','fNextClass','fManualClass'].forEach(id=>{
     const el=document.getElementById(id);if(el)el.value='';
   });
-  cdRefresh('fOriginClass');cdRefresh('fNextClass');cdRefresh('fManualClass');
+  cdRefresh('fNextClass');cdRefresh('fManualClass');
   document.querySelectorAll('#customBody .chip input, #cgHasGuitarG input').forEach(inp=>{inp.checked=false;inp.closest('.chip').classList.remove('selected');});
   selectedClass=null;
-  selectedOriginClass=null;
   switchCourseType('group');
   switchMode('returning');
   document.getElementById('page-success').classList.remove('active');
