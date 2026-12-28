@@ -171,3 +171,27 @@ test('待核對：單行高密度、勾選後核對、全部核對完自動隱�
     await page.context().close(); contexts.pop();
   }
 });
+
+test('送出後立即顯示處理中，完成或失敗都還原按鈕', async () => {
+  app.db.sql('select expense_reset_preview()');
+  const page = await open('Mac');
+  let release, fail = false;
+  await page.route('**/api/expenses', async route => {
+    if (route.request().method() !== 'POST') return route.continue();
+    await new Promise(resolve => { release = resolve; });
+    return fail ? route.abort() : route.continue();
+  });
+  const label = await page.textContent('#saveExpense');
+  const fill = async () => { await page.fill('[name=item]', '測試處理中'); await page.fill('[name=amount]', '10'); };
+  await go(page, 'add'); await fill(); await page.click('#saveExpense');
+  assert.equal(await page.textContent('#saveExpense'), '處理中…');
+  while (!release) await page.waitForTimeout(10);
+  release(); release = null; await toastSays(page, '已儲存');
+  assert.equal(await page.textContent('#saveExpense'), label);
+  fail = true; await fill();
+  const alert = page.waitForEvent('dialog'); await page.click('#saveExpense');
+  while (!release) await page.waitForTimeout(10);
+  release(); const box = await alert; await box.accept().catch(() => {});
+  await page.waitForFunction(text => document.querySelector('#saveExpense').textContent === text, label);
+  assert.equal(await page.inputValue('[name=item]'), '測試處理中');
+});

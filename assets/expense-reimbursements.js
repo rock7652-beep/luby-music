@@ -51,9 +51,12 @@ async function send(body){
 }
 async function mutate(body){
   if(busy)return false;busy=true;$('app').setAttribute('aria-busy','true');
+  // 立即回饋：按鈕顯示處理中；沒有送出按鈕的操作（如刪除）改用通知
+  const button=q('dialog[open] [type=submit]')||(body.action==='saveExpense'?$('saveExpense'):null),label=button?.textContent;
+  if(button)button.textContent='處理中…';else toast('處理中…');
   try{return await send(body)}
-  catch(e){error(e);if(['conflict','busy'].includes(e.code))await sync(true);return false}
-  finally{busy=false;$('app').removeAttribute('aria-busy')}
+  catch(e){$('saved').classList.remove('show');if(button)button.textContent=label;error(e);if(['conflict','busy'].includes(e.code))await sync(true);return false}
+  finally{busy=false;$('app').removeAttribute('aria-busy');if(button)button.textContent=label}
 }
 let syncing=false;
 async function sync(force=false){
