@@ -87,6 +87,13 @@ function reimLine(r,kind,knownUser=false){
   const text='<span class="reim-item"><span class="reim-item-name">'+esc(r.item)+'</span><small>'+esc(r.date)+(!knownUser&&r.payee?' · '+esc(r.payee):'')+(r.status==='conflict'?' · 資料需確認':'')+'</small></span><strong class="reim-money">'+money(r.amount)+'</strong>';
   return '<div class="reim-line">'+(selectable?'<label class="reim-pick"><input type="checkbox" '+attr+'="'+esc(r.ref)+'" '+(checked?'checked':'')+'>'+text+'</label>':'<div class="reim-pick readonly">'+text+'</div>')+reimNote(r)+(kind==='review'?(r.status==='review'?'<button type="button" class="text-button single-review" data-review="'+esc(r.ref)+'">核對 ›</button>':'<small class="muted conflict-note">請先確認歷史紀錄</small>'):'')+'</div>';
 }
+function renderHistoryBatch(b){
+  const items=b.items.map(i=>'<li><span><strong>'+esc(i.item)+'</strong><small>'+esc(i.date)+'</small></span><strong class="history-item-amount">'+money(i.amount)+'</strong></li>').join('');
+  const revoked=b.revokedAt?'<span class="revoked history-revoked">已撤銷</span>':'';
+  // A native disclosure makes the whole summary a keyboard-accessible control.
+  // The batch itself, its source items, reference and reversal audit remain unchanged.
+  return '<details class="history-card compact-history history-entry"><summary class="history-summary"><span class="history-summary-person"><strong>'+esc(b.payee)+'</strong><small>匯款 '+esc(b.date)+' · '+b.items.length+' 筆支出</small></span><span class="history-summary-value"><strong>'+money(b.total)+'</strong>'+revoked+'</span><span class="history-chevron" aria-hidden="true"></span></summary><div class="history-expanded"><ul class="history-items">'+items+'</ul>'+(b.reference?'<p class="history-reference">匯款備註：'+esc(b.reference)+'</p>':'')+'<details class="history-batch-id"><summary>批次編號</summary><p>'+esc(b.id)+'</p></details>'+(b.revokedAt?'<p class="revoked history-undo-note">撤銷日期：'+esc(b.revokedAt.slice(0,10))+' · 原因：'+esc(b.undoReason)+'</p>':'<button type="button" class="secondary history-undo" data-undo="'+esc(b.id)+'">撤銷標記</button>')+'</div></details>';
+}
 function renderReimburse(r=enriched(),l=ledger()){
   const pending=pendingRows(r),review=r.filter(x=>['review','conflict'].includes(x.status)),people=[...new Set(pending.map(x=>x.payee))].sort((a,b)=>(a===owner?-1:b===owner?1:a.localeCompare(b,'zh-Hant')));
   const paid=l.batches.filter(b=>!b.revokedAt);
@@ -101,7 +108,7 @@ function renderReimburse(r=enriched(),l=ledger()){
   }).join(''):'<div class="empty">目前沒有待報銷款項</div>';
   reviewSelected=new Set([...reviewSelected].filter(ref=>review.some(x=>x.ref===ref&&x.status==='review'&&x.payment==='個人代墊')));
   $('reviewList').innerHTML=review.length?'<div class="reim-group">'+review.sort(sortRows).map(x=>reimLine(x,'review')).join('')+'</div>':'<div class="empty">沒有需要核對的歷史支出</div>';
-  $('historyList').innerHTML=l.batches.length?[...l.batches].sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))).map(b=>'<article class="history-card compact-history"><div class="history-head"><div><h3>'+esc(b.payee)+'・'+b.items.length+' 筆</h3><p class="history-meta">匯款 '+esc(b.date)+'</p></div><div class="money">'+money(b.total)+(b.revokedAt?'<div class="revoked">已撤銷</div>':' <span class="pill paid">已報銷</span>')+'</div></div><details><summary>查看明細與紀錄</summary><p class="history-meta">批次 '+esc(b.id)+(b.reference?' · 匯款備註 '+esc(b.reference):'')+'</p><ul>'+b.items.map(i=>'<li>'+esc(i.date)+'　'+esc(i.item)+'　'+money(i.amount)+'</li>').join('')+'</ul>'+(b.revokedAt?'<div class="revoked">撤銷：'+esc(b.undoReason)+' · '+esc(b.revokedAt.slice(0,10))+'</div>':'<button type="button" class="secondary" data-undo="'+esc(b.id)+'">撤銷標記</button>')+'</details></article>').join(''):'<div class="empty">還沒有報銷紀錄</div>';
+  $('historyList').innerHTML=l.batches.length?[...l.batches].sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))).map(renderHistoryBatch).join(''):'<div class="empty">還沒有報銷紀錄</div>';
   updateSelection(pending);updateReviewSelection(review);
 }
 function updateSelection(visible=pendingRows()){

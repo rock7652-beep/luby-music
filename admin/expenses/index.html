@@ -11,7 +11,7 @@
 <article class="stat"><small id="yearLabel">本年累計</small><strong id="yearTotal">NT$0</strong></article>
 </section>
 <div class="review-banner" id="reviewBanner" hidden><span><strong id="reviewTotal"></strong> 尚待核對，未計入待報銷金額。</span><button class="text-button" id="reviewShortcut">立即核對 ›</button></div>
-<nav class="tabs" aria-label="支出功能"><button class="tab active" data-go="add">＋ 快速登記</button><button class="tab" data-go="records">支出明細</button><button class="tab" data-go="reimburse">代墊款管理</button><button class="tab" data-go="fixed">固定支出</button><button class="tab" data-go="export">匯出與備份</button></nav>
+<nav class="tabs" aria-label="支出功能"><button class="tab active" data-go="add">＋ 快速登記</button><button class="tab" data-go="records">支出明細</button><button class="tab" data-go="reimburse">報銷管理</button><button class="tab" data-go="fixed">固定支出</button><button class="tab" data-go="export">匯出與備份</button></nav>
 <div class="main-grid">
 <section class="panel active" data-panel="add"><form class="card entry-card" id="expenseForm">
 <div class="section-head"><div><h2 id="formTitle">新增一筆支出</h2><p>支出只登記一次；報銷時不會重複計入。</p></div></div>
@@ -25,7 +25,7 @@
 </form></section>
 <section class="panel" data-panel="records"><div class="card"><div class="section-head"><div><h2>支出明細</h2><p id="recordCount"></p></div></div><div class="filters"><select id="monthFilter" aria-label="月份"></select><select id="statusFilter" aria-label="報銷狀態"><option value="all">全部狀態</option><option value="review">待核對</option><option value="pending">待報銷</option><option value="paid">已報銷</option><option value="company">不需報銷</option><option value="conflict">資料需確認</option></select></div><div class="expense-list" id="expenseList"></div></div></section>
 <section class="panel" data-panel="reimburse"><div class="card reim-card">
-<div class="section-head reim-heading"><h2>代墊款管理</h2><span class="muted small">全部期間</span></div>
+<div class="section-head reim-heading"><h2>報銷管理</h2><span class="muted small">全部期間</span></div>
 <div class="reimburse-tabs" role="group" aria-label="代墊款分類">
 <button type="button" class="subtab active" data-reim="pending" aria-pressed="true"><span class="status-title"><span class="status-dot" aria-hidden="true"></span>待報銷 <span class="tab-count" id="pendingCount">0</span></span><strong id="pendingAmount">NT$0</strong></button>
 <button type="button" class="subtab" data-reim="review" aria-pressed="false"><span class="status-title"><span class="status-dot" aria-hidden="true"></span>待核對 <span class="tab-count" id="reviewCount">0</span></span><strong id="reviewAmount">NT$0</strong></button>
