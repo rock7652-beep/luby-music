@@ -354,5 +354,7 @@ dialog{border:1px solid var(--line);border-radius:18px;padding:22px;width:min(ca
 #importDuplicates{border:1px solid var(--line);border-radius:12px;margin:0 0 12px;padding:10px 12px;min-width:0}#importDuplicates .check-label{justify-content:flex-start}
 /* iOS Safari 的原生日期欄有固定最小寬度，會撐出格線並被相鄰欄位蓋住 */
 .field{grid-template-columns:minmax(0,1fr);min-width:0}
-.field input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%}
-.field input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+@supports (-webkit-touch-callout:none){
+ .field input[type=date]{-webkit-appearance:none;appearance:none;display:flex;align-items:center;min-width:0;max-width:100%}
+ .field input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+}

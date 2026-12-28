@@ -59,8 +59,10 @@ test('兩台同時編輯：後者被擋下，輸入內容仍在畫面', async ()
   await fill(phone, { item: '運費', amount: 100 }); await phone.click('#saveExpense'); await toastSays(phone, '已儲存'); await syncNow(mac);
   for (const p of [phone, mac]) { await go(p, 'records'); await record(p, '運費').locator('summary').click(); await p.locator('[data-edit]').click(); }
   await phone.fill('#amount', '111'); await phone.click('#saveExpense'); await toastSays(phone, '已更新');
-  await mac.fill('#amount', '222'); await mac.click('#saveExpense');
-  await mac.waitForFunction(() => document.getElementById('saved').textContent.includes('另一台裝置'));
+  await mac.fill('#amount', '222'); await syncNow(mac);
+  await mac.waitForFunction(() => document.getElementById('recordCount').textContent.includes('NT$111') && document.getElementById('monthTotal').textContent === 'NT$111');
+  await Promise.all([mac.waitForEvent('dialog'), mac.click('#saveExpense')]);
+  await mac.waitForFunction(() => !document.getElementById('app').hasAttribute('aria-busy'));
   assert.match(mac.dialogs.at(-1), /另一台裝置修改/); assert.equal(await mac.inputValue('#amount'), '222');
   assert.equal(app.db.sql('select amount from expense_entries'), '111');
   await mac.click('#cancelEdit'); assert.match(await record(mac, '運費').textContent(), /NT\$111/);

@@ -92,12 +92,17 @@ function refresh(){
   const months=[...new Set([month,...r.map(x=>String(x.date).slice(0,7)).filter(v=>/^\d{4}-\d{2}$/.test(v))])].sort().reverse();
   setOptions($('monthFilter'),[...months.map(m=>[m,m.replace('-',' 年 ')+' 月']),['all','全部月份']],month);
   const payees=[...new Set([owner,...r.map(x=>x.payee).filter(Boolean),...l.batches.map(b=>b.payee)])];$('payeeOptions').replaceChildren(...payees.map(p=>new Option(p)));
-  if(!editing)renderRows(r);renderReimburse(r,l);renderFixed();renderLegacy();
+  // 編輯中不重繪清單以免打斷輸入，但合計要跟上方卡片一致
+  if(editing)renderCount(r);else renderRows(r);renderReimburse(r,l);renderFixed();renderLegacy();
 }
 function badge(r){return '<span class="pill '+r.status+'">'+statusLabel[r.status]+'</span>'}
-function renderRows(r=enriched()){
+function renderCount(r){
   const filter=$('monthFilter').value,st=$('statusFilter').value,shown=r.filter(x=>(filter==='all'||String(x.date).startsWith(filter))&&(st==='all'||x.status===st)).sort(sortRows);
   $('recordCount').textContent='共 '+shown.length+' 筆 · '+money(sum(shown));
+  return shown;
+}
+function renderRows(r=enriched()){
+  const shown=renderCount(r);
   $('expenseList').innerHTML=shown.length?shown.map(x=>{
     const locked=x.status==='paid'||x.status==='conflict';
     const actions=locked?'<span class="muted small">已鎖定，請先核對報銷紀錄。</span>':(x.status==='review'?'<button class="secondary edit" data-review="'+esc(x.ref)+'">核對</button>':'')+(!x.base?'<button class="secondary edit" data-edit="'+esc(x.ref)+'">編輯</button><button class="secondary delete" data-delete="'+esc(x.ref)+'">刪除</button>':'');
