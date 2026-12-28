@@ -48,8 +48,8 @@ async function mutate(fn){
 }
 function setOptions(element,options,initial){const old=element.value;element.replaceChildren(...options.map(([v,t])=>new Option(t,v)));element.value=options.some(([v])=>v===old)?old:initial}
 function updatePayee(){const isPersonal=q('[name=payment]:checked')?.value==='個人代墊';$('payeeField').hidden=!isPersonal;$('payee').required=isPersonal}
-function resetForm(){formHome.appendChild($('expenseForm'));editing=null;$('expenseForm').reset();$('date').value=today();$('formTitle').textContent='新增一筆支出';$('saveExpense').textContent='儲存這筆支出';$('cancelEdit').hidden=true;$('payeeHelp').textContent='新增個人代墊會列為待報銷。';updatePayee()}
-function go(name){if(editing)resetForm();activePanel=name;$('app').classList.toggle('reim-view',name==='reimburse');qa('[data-panel]').forEach(x=>x.classList.toggle('active',x.dataset.panel===name));qa('[data-go]').forEach(x=>{x.classList.toggle('active',x.dataset.go===name);if(x.matches('.tab,.navbtn'))x.setAttribute('aria-current',x.dataset.go===name?'page':'false')});refresh();window.scrollTo({top:0,behavior:'instant'})}
+function resetForm(){formHome.appendChild($('expenseForm'));editing=null;$('expenseForm').reset();$('expenseNoteDetails').open=false;$('date').value=today();$('formTitle').textContent='新增一筆支出';$('saveExpense').textContent='儲存這筆支出';$('cancelEdit').hidden=true;$('payeeHelp').textContent='新增個人代墊會列為待報銷。';updatePayee()}
+function go(name){if(editing)resetForm();activePanel=name;$('app').dataset.activePanel=name;$('app').classList.toggle('reim-view',name==='reimburse');qa('[data-panel]').forEach(x=>x.classList.toggle('active',x.dataset.panel===name));qa('[data-go]').forEach(x=>{x.classList.toggle('active',x.dataset.go===name);if(x.matches('.tab,.navbtn'))x.setAttribute('aria-current',x.dataset.go===name?'page':'false')});refresh();window.scrollTo({top:0,behavior:'instant'})}
 function setSub(name){sub=name;selected.clear();reviewSelected.clear();qa('[data-reim]').forEach(x=>{x.classList.toggle('active',x.dataset.reim===name);x.setAttribute('aria-pressed',String(x.dataset.reim===name))});for(const n of ['pending','review','history'])$(n+'Panel').hidden=n!==name;renderReimburse()}
 function refresh(){
   const r=enriched(),l=ledger(),date=today(),month=date.slice(0,7),year=date.slice(0,4);
@@ -67,11 +67,14 @@ function refresh(){
   if(!editing)renderRows(r);renderReimburse(r,l);
 }
 function badge(r){return '<span class="pill '+r.status+'">'+statusLabel[r.status]+'</span>'}
-function rowMeta(r){return '<div class="meta"><span>'+esc(r.date)+'</span><span class="pill">'+esc(r.payment)+'</span>'+badge(r)+(r.payee?'<span>'+esc(r.payee)+'</span>':'')+(r.batch?'<span>匯款 '+esc(r.batch.date)+'</span>':'')+(r.note?'<span>'+esc(r.note)+'</span>':'')+'</div>'}
 function renderRows(r=enriched()){
   const filter=$('monthFilter').value,st=$('statusFilter').value,shown=r.filter(x=>(filter==='all'||String(x.date).startsWith(filter))&&(st==='all'||x.status===st)).sort(sortRows);
   $('recordCount').textContent='共 '+shown.length+' 筆 · '+money(sum(shown));
-  $('expenseList').innerHTML=shown.length?shown.map(x=>'<article class="expense" data-record="'+esc(x.ref)+'"><div><h3>'+esc(x.item)+'</h3>'+rowMeta(x)+'</div><div class="money">'+money(x.amount)+(x.status==='paid'||x.status==='conflict'?'<div class="meta">已鎖定</div>':'<div class="record-actions">'+(x.status==='review'?'<button class="delete edit" data-review="'+esc(x.ref)+'">核對</button>':'')+(!x.base?'<button class="delete edit" data-edit="'+esc(x.ref)+'">編輯</button><button class="delete" data-delete="'+esc(x.ref)+'">刪除</button>':'')+'</div>')+'</div></article>').join(''):'<div class="empty">沒有符合條件的支出</div>';
+  $('expenseList').innerHTML=shown.length?shown.map(x=>{
+    const locked=x.status==='paid'||x.status==='conflict';
+    const actions=locked?'<span class="muted small">已鎖定，請先核對報銷紀錄。</span>':(x.status==='review'?'<button class="secondary edit" data-review="'+esc(x.ref)+'">核對</button>':'')+(!x.base?'<button class="secondary edit" data-edit="'+esc(x.ref)+'">編輯</button><button class="secondary delete" data-delete="'+esc(x.ref)+'">刪除</button>':'');
+    return '<article class="expense record-row" data-record="'+esc(x.ref)+'"><details class="record-disclosure"><summary class="record-summary"><span class="record-date">'+esc(x.date)+'</span><span class="record-name"><strong>'+esc(x.item)+'</strong><small>'+esc(x.payment)+(x.payee?' · '+esc(x.payee):'')+'</small></span><span class="record-status">'+badge(x)+'</span><strong class="record-money">'+money(x.amount)+'</strong><span class="history-chevron" aria-hidden="true"></span></summary><div class="record-expanded">'+(x.batch?'<p>匯款日期：'+esc(x.batch.date)+'</p>':'')+(x.note?'<p class="record-note">備註：'+esc(x.note)+'</p>':'<p class="muted">沒有備註</p>')+(actions?'<div class="record-actions">'+actions+'</div>':'')+'</div></details></article>';
+  }).join(''):'<div class="empty">沒有符合條件的支出</div>';
 }
 function pendingRows(r=enriched()){return r.filter(x=>x.status==='pending').sort(sortRows)}
 // Render only the details needed to recognize the expense; other fields remain
@@ -108,7 +111,12 @@ function renderReimburse(r=enriched(),l=ledger()){
   }).join(''):'<div class="empty">目前沒有待報銷款項</div>';
   reviewSelected=new Set([...reviewSelected].filter(ref=>review.some(x=>x.ref===ref&&x.status==='review'&&x.payment==='個人代墊')));
   $('reviewList').innerHTML=review.length?'<div class="reim-group">'+review.sort(sortRows).map(x=>reimLine(x,'review')).join('')+'</div>':'<div class="empty">沒有需要核對的歷史支出</div>';
-  $('historyList').innerHTML=l.batches.length?[...l.batches].sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))).map(renderHistoryBatch).join(''):'<div class="empty">還沒有報銷紀錄</div>';
+  const groups=new Map();
+  for(const b of [...l.batches].sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.createdAt).localeCompare(String(a.createdAt)))){
+    const month=/^\d{4}-\d{2}/.test(String(b.date))?String(b.date).slice(0,7):'未分類日期';
+    if(!groups.has(month))groups.set(month,[]);groups.get(month).push(b);
+  }
+  $('historyList').innerHTML=groups.size?[...groups].map(([month,batches])=>'<section class="history-month"><div class="history-month-heading"><strong>'+esc(month.replace(/^(\d{4})-(\d{2})$/,'$1 年 $2 月'))+'</strong><span>已報銷 '+money(batches.filter(b=>!b.revokedAt).reduce((n,b)=>n+b.total,0))+'</span></div>'+batches.map(renderHistoryBatch).join('')+'</section>').join(''):'<div class="empty">還沒有報銷紀錄</div>';
   updateSelection(pending);updateReviewSelection(review);
 }
 function updateSelection(visible=pendingRows()){
@@ -123,7 +131,7 @@ function updateSelection(visible=pendingRows()){
 function edit(ref){
   const r=enriched().find(x=>x.ref===ref);if(!r||r.base||['paid','conflict'].includes(r.status))return;
   if(editing){resetForm();renderRows()}
-  editY=scrollY;editing=ref;for(const f of ['date','item','amount','note'])$(f).value=r[f]??'';
+  editY=scrollY;editing=ref;for(const f of ['date','item','amount','note'])$(f).value=r[f]??'';$('expenseNoteDetails').open=Boolean(r.note);
   qa('[name=payment]').forEach(x=>x.checked=x.value===r.payment);$('payee').value=r.payee||owner;$('payeeHelp').textContent=r.status==='review'?'此筆歷史支出仍待核對，編輯不會自動認定未報銷。':'代墊人可修正。';
   updatePayee();$('formTitle').textContent='編輯支出';$('saveExpense').textContent='儲存修改';$('cancelEdit').hidden=false;
   const node=qa('[data-record]').find(x=>x.dataset.record===ref);node.style.display='block';node.replaceChildren($('expenseForm'));window.scrollTo({top:editY,behavior:'instant'});
@@ -194,7 +202,16 @@ $('batchForm').onsubmit=async e=>{e.preventDefault();if(!$('confirmTransfer').ch
 $('historyList').onclick=e=>{const ref=e.target.closest('[data-undo]')?.dataset.undo;if(!ref)return;const b=ledger().batches.find(x=>x.id===ref&&!x.revokedAt);if(!b)return;undoTarget=ref;$('undoDescription').textContent=b.payee+'・'+b.items.length+' 筆・'+money(b.total);$('undoReason').value='';$('undoDialog').showModal()};
 $('undoForm').onsubmit=async e=>{e.preventDefault();const reason=$('undoReason').value.trim();if(!reason){alert('請輸入撤銷原因。');return}const ok=await mutate(()=>{const l=ledger(),b=l.batches.find(x=>x.id===undoTarget&&!x.revokedAt);if(!b)throw Error('此筆報銷已被撤銷。');b.revokedAt=new Date().toISOString();b.undoReason=reason;write(ledgerKey,l)});if(ok){$('undoDialog').close();refresh();toast('已撤銷標記，款項恢復原核對狀態')}};
 qa('[data-close]').forEach(x=>x.onclick=()=>$(x.dataset.close).close());
-$('fixedList').innerHTML=fixed.length?fixed.map(x=>'<div class="fixed"><div><strong>'+esc(x[0])+'</strong><small>'+esc(x[2])+'・2026 年基準</small></div><div class="money">'+money(x[1])+'</div></div>').join(''):'<div class="empty">此瀏覽器沒有固定支出資料</div>';
+// Read-only estimates: unknown cycles are never silently counted as monthly.
+const fixedCycle=v=>{const s=String(v??'').trim().replace(/\s/g,'');return ['月','每月','月繳','月付','月費','每月繳','每月支付','每月一次'].includes(s)?12:['年','每年','年繳','年付','年度','年費','每年繳','每年支付','每年一次'].includes(s)?1:0};
+const knownFixed=fixed.filter(x=>fixedCycle(x[2])&&String(x[1]??'').trim()!==''&&Number.isFinite(Number(x[1]))&&Number(x[1])>=0);
+$('fixedOverview').hidden=!fixed.length;
+$('fixedMonthly').textContent=knownFixed.length?money(knownFixed.filter(x=>fixedCycle(x[2])===12).reduce((n,x)=>n+Number(x[1]),0)):'—';
+$('fixedAnnual').textContent=knownFixed.length?money(knownFixed.reduce((n,x)=>n+Number(x[1])*fixedCycle(x[2]),0)):'—';
+const unknownFixed=fixed.length-knownFixed.length;
+$('fixedPeriodNotice').hidden=!fixed.length;
+$('fixedPeriodNotice').textContent='年度預估＝已知月繳 × 12 ＋ 已知年繳。'+(unknownFixed?' 另有 '+unknownFixed+' 筆週期或金額未確認，未列入預估。':'');
+$('fixedList').innerHTML=fixed.length?fixed.map(x=>'<div class="fixed"><div><strong>'+esc(x[0])+'</strong><small>'+esc(x[2]||'週期未確認')+'</small></div><div class="money">'+money(x[1])+'</div></div>').join(''):'<div class="empty">此瀏覽器沒有固定支出資料</div>';
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function csv(name,headers,records){const escaped=v=>{let s=String(v??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};download(name,'\ufeff'+[headers,...records].map(r=>r.map(escaped).join(',')).join('\r\n'),'text/csv;charset=utf-8')}
 $('exportCsv').onclick=()=>csv('陸比支出明細-'+today()+'.csv',['日期','項目','金額','付款方式','備註','代墊人','報銷狀態','報銷日期','報銷批次'],enriched().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>[x.date,x.item,x.amount,x.payment,x.note,x.payee,statusLabel[x.status],x.batch?.date,x.batch?.id]));
@@ -217,7 +234,7 @@ $('logout').onclick=async()=>{await fetch('/api/admin-auth',{method:'POST',crede
 async function auth(){try{const r=await fetch('/api/admin-auth',{cache:'no-store',credentials:'same-origin'});if(!r.ok){location.href='/admin/';return}
  try{const environment=await fetch('/api/expense-environment',{cache:'no-store',credentials:'same-origin'});if(environment.ok)preview=(await environment.json()).preview===true}catch{}
  if(preview){$('storageNotice').textContent='Preview 驗收｜資料與正式站隔離，請勿實際匯款。';$('previewTools').hidden=false}
- resetForm();refresh();$('app').hidden=false;
+ resetForm();if(window.matchMedia?.('(min-width:760px)').matches)go('records');else go('add');$('app').hidden=false;
  }catch(e){alert('無法載入公司支出：'+e.message+'。未修改原資料。')}}
 auth();
 })();
