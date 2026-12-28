@@ -142,3 +142,56 @@ test('Preview 工具與五頁 RWD：無水平溢出', async () => {
     await page.context().close(); contexts.pop();
   }
 });
+
+test('待核對：單行高密度、勾選後核對、全部核對完自動隱藏', async () => {
+  for (const device of Object.keys(DEVICES)) {
+    app.db.sql('select expense_reset_preview()');
+    const page = await open(device);
+    const custom = Array.from({ length: 32 }, (_, i) => ({ id: 1787400000100 + i, createdAt: 1, date: '2026-11-' + String(i % 28 + 1).padStart(2, '0'), item: i % 9 ? '蝦皮廣告' : '115下半年記帳費較長的項目名稱', amount: 1000 + i, payment: '個人代墊', note: i === 3 ? '備註內容' : '' }));
+    await page.evaluate(source => fetch('/api/expenses', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'import', requestId: crypto.randomUUID(), source }) }), { kind: 'device', custom });
+    await syncNow(page); await go(page, 'reimburse');
+    await page.locator('[data-reim=review]').click(); await page.waitForSelector('[data-review-pick]');
+    assert.equal(await page.locator('#reviewList button').count(), 0);
+    const height = (await page.locator('#reviewList .reim-pick').nth(1).boundingBox()).height;
+    assert.ok(height <= 46, device + ' 列高 ' + height);
+    await page.locator('[data-review-pick]').first().check();
+    assert.match(await page.textContent('#reviewSelectedCount'), /1 筆/);
+    const bar = await page.locator('#reviewBatch').boundingBox(), nav = await page.locator('.bottom-nav').boundingBox();
+    assert.ok(bar.y + bar.height <= (device === 'iPhone' ? nav.y : page.viewportSize().height), device + ' 操作列須在可視範圍');
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/${device}-review.png` });
+    await page.click('#reviewBatch'); await page.locator('#reviewForm button[type=submit]').click(); await toastSays(page, '已確認為待報銷');
+    assert.equal(await page.textContent('#reviewCount'), '31');
+    await page.check('#reviewSelectAll'); await page.click('#reviewBatch');
+    await page.selectOption('#reviewDecision', 'paid'); await page.fill('#reviewPaidDate', '2026-12-01');
+    await page.locator('#reviewForm button[type=submit]').click(); await toastSays(page, '已補登歷史匯款');
+    assert.equal(await page.isVisible('[data-reim=review]'), false); assert.equal(await page.isVisible('#pendingPanel'), true);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/${device}-reviewed.png` });
+    await go(page, 'records'); assert.equal(await page.isVisible('#reviewShortcut'), false);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+    await page.context().close(); contexts.pop();
+  }
+});
+
+test('送出後立即顯示處理中，完成或失敗都還原按鈕', async () => {
+  app.db.sql('select expense_reset_preview()');
+  const page = await open('Mac');
+  let release, fail = false;
+  await page.route('**/api/expenses', async route => {
+    if (route.request().method() !== 'POST') return route.continue();
+    await new Promise(resolve => { release = resolve; });
+    return fail ? route.abort() : route.continue();
+  });
+  const label = await page.textContent('#saveExpense');
+  const fill = async () => { await page.fill('[name=item]', '測試處理中'); await page.fill('[name=amount]', '10'); };
+  await go(page, 'add'); await fill(); await page.click('#saveExpense');
+  assert.equal(await page.textContent('#saveExpense'), '處理中…');
+  while (!release) await page.waitForTimeout(10);
+  release(); release = null; await toastSays(page, '已儲存');
+  assert.equal(await page.textContent('#saveExpense'), label);
+  fail = true; await fill();
+  const alert = page.waitForEvent('dialog'); await page.click('#saveExpense');
+  while (!release) await page.waitForTimeout(10);
+  release(); const box = await alert; await box.accept().catch(() => {});
+  await page.waitForFunction(text => document.querySelector('#saveExpense').textContent === text, label);
+  assert.equal(await page.inputValue('[name=item]'), '測試處理中');
+});

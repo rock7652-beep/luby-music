@@ -1,4 +1,7 @@
 {
+  "functions": {
+    "api/expenses.js": { "regions": ["sin1"] }
+  },
   "rewrites": [
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
     { "source": "/articles/:slug/", "destination": "/api/article-page?slug=:slug" }
