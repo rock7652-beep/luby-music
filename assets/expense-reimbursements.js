@@ -121,7 +121,7 @@ function reimLine(r,kind,knownUser=false){
   const attr=kind==='pending'?'data-pick':'data-review-pick';
   const selectable=kind==='pending'||(r.status==='review'&&r.payment==='個人代墊');
   const text='<span class="reim-item"><span class="reim-item-name">'+esc(r.item)+'</span><small>'+esc(r.date)+(!knownUser&&r.payee?' · '+esc(r.payee):'')+(r.status==='conflict'?' · 資料需確認':'')+'</small></span><strong class="reim-money">'+money(r.amount)+'</strong>';
-  return '<div class="reim-line">'+(selectable?'<label class="reim-pick"><input type="checkbox" '+attr+'="'+esc(r.ref)+'" '+(checked?'checked':'')+'>'+text+'</label>':'<div class="reim-pick readonly">'+text+'</div>')+reimNote(r)+(kind==='review'?(r.status==='review'?'<button type="button" class="text-button single-review" data-review="'+esc(r.ref)+'">核對 ›</button>':'<small class="muted conflict-note">請先確認歷史紀錄</small>'):'')+'</div>';
+  return '<div class="reim-line">'+(selectable?'<label class="reim-pick"><input type="checkbox" '+attr+'="'+esc(r.ref)+'" '+(checked?'checked':'')+'>'+text+'</label>':'<div class="reim-pick readonly">'+text+'</div>')+reimNote(r)+(r.status==='conflict'?'<small class="muted conflict-note">請先確認歷史紀錄</small>':'')+'</div>';
 }
 function renderHistoryBatch(b){
   const items=b.items.map(i=>'<li><span><strong>'+esc(i.item)+'</strong><small>'+esc(i.date)+'</small></span><strong class="history-item-amount">'+money(i.amount)+'</strong></li>').join('');
@@ -133,9 +133,12 @@ function renderHistoryBatch(b){
 function renderReimburse(r=enriched(),l=ledger()){
   const pending=pendingRows(r),review=r.filter(x=>['review','conflict'].includes(x.status)),people=[...new Set(pending.map(x=>x.payee))].sort((a,b)=>(a===owner?-1:b===owner?1:a.localeCompare(b,'zh-Hant')));
   const paid=l.batches.filter(b=>!b.revokedAt);
+  // 新代墊直接列為待報銷；歷史款項核對完後就不再顯示「待核對」
+  if(!review.length&&sub==='review')setSub('pending',false);
+  $('app').classList.toggle('no-review',!review.length);
   $('pendingCount').textContent=String(pending.length);$('reviewCount').textContent=String(review.length);$('historyCount').textContent=String(paid.length);
   $('pendingAmount').textContent=money(sum(pending));$('reviewAmount').textContent=money(sum(review));$('historyAmount').textContent=money(paid.reduce((n,b)=>n+Number(b.total||0),0));
-  $('pendingBatch').hidden=!pending.length;$('pendingDisclaimer').hidden=!pending.length;$('reviewNotice').hidden=!review.length;$('reviewControls').hidden=!review.some(x=>x.status==='review'&&x.payment==='個人代墊');
+  $('pendingBatch').hidden=!pending.length;$('pendingDisclaimer').hidden=!pending.length;$('reviewNotice').hidden=!review.length;$('reviewControls').hidden=$('reviewBar').hidden=!review.some(x=>x.status==='review'&&x.payment==='個人代墊');
   $('previewQuickTools').hidden=!(preview&&!r.length&&!l.batches.length&&!Object.keys(l.reviews).length);
   selected=new Set([...selected].filter(ref=>pending.some(x=>x.ref===ref)));
   $('pendingList').innerHTML=pending.length?people.map(person=>{
@@ -170,7 +173,9 @@ function edit(ref){
   const node=qa('[data-record]').find(x=>x.dataset.record===ref);node.style.display='block';node.replaceChildren($('expenseForm'));window.scrollTo({top:editY,behavior:'instant'});
 }
 function updateReviewSelection(review=enriched().filter(x=>x.status==='review'||x.status==='conflict')){
- const eligible=review.filter(x=>x.status==='review'&&x.payment==='個人代墊');$('reviewSelectAll').disabled=!eligible.length;$('reviewSelectAll').checked=eligible.length>0&&eligible.every(x=>reviewSelected.has(x.ref));$('reviewSelectAll').indeterminate=reviewSelected.size>0&&reviewSelected.size<eligible.length;$('reviewBatch').disabled=!reviewSelected.size;$('reviewBatch').textContent='批次核對（'+reviewSelected.size+' 筆）';
+ const eligible=review.filter(x=>x.status==='review'&&x.payment==='個人代墊');$('reviewSelectAll').disabled=!eligible.length;$('reviewSelectAll').checked=eligible.length>0&&eligible.every(x=>reviewSelected.has(x.ref));$('reviewSelectAll').indeterminate=reviewSelected.size>0&&reviewSelected.size<eligible.length;$('reviewBatch').disabled=!reviewSelected.size;
+ const picked=eligible.filter(x=>reviewSelected.has(x.ref));$('reviewSelectedCount').textContent='已選取 '+picked.length+' 筆';$('reviewSelectedTotal').textContent=money(sum(picked));
+ qa('[data-review-pick]').forEach(input=>input.closest('.reim-line')?.classList.toggle('is-picked',input.checked));
 }
 function review(refs){
   const all=enriched(),entries=(Array.isArray(refs)?refs:[refs]).map(ref=>all.find(x=>x.ref===ref));
@@ -210,7 +215,6 @@ $('pendingList').onchange=e=>{
 $('reviewList').onchange=e=>{const ref=e.target.dataset.reviewPick;if(!ref)return;if(e.target.checked)reviewSelected.add(ref);else reviewSelected.delete(ref);updateReviewSelection()};
 $('reviewSelectAll').onchange=e=>{reviewSelected=new Set(e.target.checked?enriched().filter(r=>r.status==='review'&&r.payment==='個人代墊').map(r=>r.ref):[]);renderReimburse()};
 $('reviewBatch').onclick=()=>review([...reviewSelected]);
-$('reviewList').onclick=e=>{const ref=e.target.closest('[data-review]')?.dataset.review;if(ref)review(ref)};
 $('reviewDecision').onchange=()=>{const paid=$('reviewDecision').value==='paid';$('reviewPaidFields').hidden=!paid;$('reviewPaidDate').required=paid};
 $('reviewForm').onsubmit=async e=>{e.preventDefault();const targets=[...reviewTarget],payee=$('reviewPayee').value.trim(),decision=$('reviewDecision').value,date=$('reviewPaidDate').value,reference=$('reviewRef').value.trim();if(!payee){alert('請輸入代墊人。');return;}
  const ok=await mutate({action:'review',targets,payee,decision,...(decision==='paid'?{date,reference}:{})});

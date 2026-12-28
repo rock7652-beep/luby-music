@@ -358,3 +358,22 @@ dialog{border:1px solid var(--line);border-radius:18px;padding:22px;width:min(ca
  .field input[type=date]{-webkit-appearance:none;appearance:none;display:flex;align-items:center;min-width:0;max-width:100%}
  .field input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 }
+
+/* 報銷清單：高密度單行列；操作列固定在可視範圍底部 */
+.review-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px;padding:0 12px;border-radius:10px;background:#eff6ff;color:#315f8c;font-size:13px;min-height:44px}
+.no-review [data-reim=review],.no-review #reviewShortcut{display:none}
+.no-review .reim-card .reimburse-tabs,.shell.no-review .summary.overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.reim-card .batch-bar{position:sticky;bottom:10px;z-index:5;border:1px solid #d5e2f2;box-shadow:0 6px 20px #1018281f}
+.reim-pick{min-height:44px;padding-block:4px}
+.reim-item{gap:0}
+.reim-note{padding-bottom:6px}
+.conflict-note{margin-bottom:6px}
+@media(min-width:760px){
+ .reim-pick{min-height:40px}
+ .reim-item{display:flex;align-items:baseline;gap:14px}
+ .reim-item small{order:-1;flex:none;font-size:13px;font-variant-numeric:tabular-nums}
+}
+@media(max-width:759px){
+ .review-head{font-size:12px;padding:0 9px}
+ .reim-card .batch-bar{bottom:calc(84px + env(safe-area-inset-bottom))}
+}
