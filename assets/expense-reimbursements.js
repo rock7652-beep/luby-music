@@ -76,7 +76,9 @@ function renderRows(r=enriched()){
 function pendingRows(r=enriched()){const p=$('personFilter').value;return r.filter(x=>x.status==='pending'&&(p==='all'||x.payee===p)).sort(sortRows)}
 function renderReimburse(r=enriched(),l=ledger()){
   const pending=r.filter(x=>x.status==='pending'),review=r.filter(x=>['review','conflict'].includes(x.status)),people=[...new Set(pending.map(x=>x.payee))].sort();
-  $('pendingCount').textContent='('+pending.length+')';$('reviewCount').textContent='('+review.length+')';$('historyCount').textContent='('+l.batches.length+')';
+  $('pendingCount').textContent=String(pending.length);$('reviewCount').textContent=String(review.length);$('historyCount').textContent=String(l.batches.length);
+  $('pendingControls').hidden=!pending.length;$('pendingBatch').hidden=!pending.length;$('pendingDisclaimer').hidden=!pending.length;$('reviewNotice').hidden=!review.length;$('reviewControls').hidden=!review.some(x=>x.status==='review'&&x.payment==='個人代墊');
+  $('previewQuickTools').hidden=!(preview&&!r.length&&!l.batches.length&&!Object.keys(l.reviews).length);
   setOptions($('personFilter'),[['all','全部代墊人'],...people.map(p=>[p,p+' · '+money(sum(pending.filter(x=>x.payee===p)))])], 'all');
   const visible=pendingRows(r);selected=new Set([...selected].filter(ref=>visible.some(x=>x.ref===ref)));
   $('pendingList').innerHTML=visible.length?visible.map(x=>'<article class="expense"><label class="pick"><input type="checkbox" data-pick="'+esc(x.ref)+'" '+(selected.has(x.ref)?'checked':'')+'><span><h3>'+esc(x.item)+'</h3>'+rowMeta(x)+'</span></label><div class="money">'+money(x.amount)+'</div></article>').join(''):'<div class="empty">目前沒有待報銷款項</div>';
@@ -115,7 +117,7 @@ function review(refs){
   const known=[...new Set(entries.map(r=>r.payee).filter(Boolean))];if(known.length>1){alert('不同代墊人請分開核對。');return}
   reviewTarget=entries.map(r=>({ref:r.ref,signature:signature(r)}));$('reviewDescription').textContent=entries.length+' 筆 · '+money(sum(entries))+' · '+entries.map(r=>r.item).join('、')+(entries.length>1?'（請確認為同一代墊人；若補登匯款，請確定同一筆匯款包含這些支出。）':'');$('reviewPayee').value=known[0]||owner;$('reviewDecision').value='pending';$('reviewPaidFields').hidden=true;$('reviewPaidDate').required=false;$('reviewPaidDate').value='';$('reviewPaidDate').max=today();$('reviewRef').value='';$('reviewDialog').showModal();
 }
-qa('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));qa('[data-reim]').forEach(b=>b.onclick=()=>setSub(b.dataset.reim));$('reviewShortcut').onclick=()=>{go('reimburse');setSub('review')};
+qa('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));qa('[data-reim]').forEach(b=>b.onclick=()=>setSub(b.dataset.reim));$('reviewShortcut').onclick=()=>{go('reimburse');setSub('review')};$('pendingShortcut').onclick=()=>{go('reimburse');setSub('pending')};$('previewLoadDemo').onclick=()=>$('loadDemo').click();
 qa('[name=payment]').forEach(x=>x.onchange=updatePayee);
 $('cancelEdit').onclick=()=>{resetForm();refresh();scrollTo({top:editY,behavior:'instant'})};
 $('expenseForm').onsubmit=async e=>{
@@ -179,7 +181,7 @@ window.addEventListener('storage',e=>{if([key,ledgerKey].includes(e.key)){if(edi
 $('logout').onclick=async()=>{await fetch('/api/admin-auth',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'logout'})}).catch(()=>{});location.href='/admin/'};
 async function auth(){try{const r=await fetch('/api/admin-auth',{cache:'no-store',credentials:'same-origin'});if(!r.ok){location.href='/admin/';return}
  try{const environment=await fetch('/api/expense-environment',{cache:'no-store',credentials:'same-origin'});if(environment.ok)preview=(await environment.json()).preview===true}catch{}
- if(preview){$('storageNotice').textContent='Preview 驗收｜此網址與正式站的瀏覽器資料隔離。請勿實際匯款；可在「匯出與備份」載入測試明細。';$('previewTools').hidden=false}
+ if(preview){$('storageNotice').textContent='Preview 驗收｜資料與正式站隔離，請勿實際匯款。';$('previewTools').hidden=false}
  resetForm();refresh();$('app').hidden=false;
  }catch(e){alert('無法載入公司支出：'+e.message+'。未修改原資料。')}}
 auth();

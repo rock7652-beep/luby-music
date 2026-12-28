@@ -6,8 +6,8 @@
 <section class="hero"><p class="eyebrow">LUBY EXPENSES</p><h1>公司支出</h1><p>登記支出、核對代墊款與管理報銷紀錄。</p><div class="notice" id="storageNotice">資料僅保存在本瀏覽器，不會自動同步到其他裝置。</div></section>
 <section class="summary">
 <article class="stat"><small id="monthLabel">本月已登記</small><strong id="monthTotal">NT$0</strong></article>
-<article class="stat reimburse"><small>待報銷｜全部期間</small><strong id="personalTotal">NT$0</strong><button class="text-button" data-go="reimburse">查看明細 ›</button></article>
-<article class="stat"><small>本月已報銷</small><strong id="paidMonth">NT$0</strong></article>
+<button type="button" class="stat reimburse stat-link" id="pendingShortcut" data-go="reimburse"><small>待報銷｜全部 <span class="stat-arrow" aria-hidden="true">›</span></small><strong id="personalTotal">NT$0</strong></button>
+<article class="stat paid-stat"><small>本月已報銷</small><strong id="paidMonth">NT$0</strong></article>
 <article class="stat"><small id="yearLabel">本年累計</small><strong id="yearTotal">NT$0</strong></article>
 </section>
 <div class="review-banner" id="reviewBanner" hidden><span><strong id="reviewTotal"></strong> 尚待核對，未計入待報銷金額。</span><button class="text-button" id="reviewShortcut">立即核對 ›</button></div>
@@ -26,10 +26,10 @@
 <section class="panel" data-panel="records"><div class="card"><div class="section-head"><div><h2>支出明細</h2><p id="recordCount"></p></div></div><div class="filters"><select id="monthFilter" aria-label="月份"></select><select id="statusFilter" aria-label="報銷狀態"><option value="all">全部狀態</option><option value="review">待核對</option><option value="pending">待報銷</option><option value="paid">已報銷</option><option value="company">不需報銷</option><option value="conflict">資料需確認</option></select></div><div class="expense-list" id="expenseList"></div></div></section>
 <section class="panel" data-panel="reimburse"><div class="card">
 <div class="section-head"><div><h2>代墊款管理</h2><p>先確認歷史代墊，再依實際匯款登記報銷。</p></div></div>
-<div class="reimburse-tabs" role="group" aria-label="代墊款分類"><button class="subtab active" data-reim="pending">待報銷 <span id="pendingCount"></span></button><button class="subtab" data-reim="review">待核對 <span id="reviewCount"></span></button><button class="subtab" data-reim="history">報銷紀錄 <span id="historyCount"></span></button></div>
-<div id="pendingPanel"><div class="filters"><select id="personFilter" aria-label="代墊人"></select><label class="check-label"><input type="checkbox" id="selectAll">全選同一人</label></div><div id="pendingList" class="expense-list"></div>
-<div class="batch-bar"><div><small id="selectedCount">已選取 0 筆</small><strong id="selectedTotal">NT$0</strong></div><button class="primary" id="openBatch" disabled>登記已匯款</button></div><p class="muted small">僅記錄報銷，不會執行銀行轉帳。</p></div>
-<div id="reviewPanel" hidden><div class="notice neutral">舊的個人代墊款一律先列為待核對。請比對銀行匯款紀錄，再確認尚未報銷或登記歷史已匯款。可勾選同一位代墊人的多筆支出一起核對。</div><div class="review-batch"><label class="check-label"><input type="checkbox" id="reviewSelectAll"> 全選待核對代墊</label><button class="secondary" id="reviewBatch" disabled>批次核對（0 筆）</button></div><div id="reviewList" class="expense-list"></div></div>
+<div class="reimburse-tabs" role="group" aria-label="代墊款分類"><button type="button" class="subtab active" data-reim="pending" aria-pressed="true"><span class="status-dot" aria-hidden="true"></span>待報銷 <span class="tab-count" id="pendingCount">0</span></button><button type="button" class="subtab" data-reim="review" aria-pressed="false"><span class="status-dot" aria-hidden="true"></span>待核對 <span class="tab-count" id="reviewCount">0</span></button><button type="button" class="subtab" data-reim="history" aria-pressed="false"><span class="status-dot" aria-hidden="true"></span>報銷紀錄 <span class="tab-count" id="historyCount">0</span></button></div><div id="previewQuickTools" class="preview-quick" hidden><button type="button" class="secondary" id="previewLoadDemo">載入測試資料</button><span>僅使用示意明細，不影響正式站。</span></div>
+<div id="pendingPanel"><div class="filters" id="pendingControls"><select id="personFilter" aria-label="代墊人"></select><label class="check-label"><input type="checkbox" id="selectAll">全選同一人</label></div><div id="pendingList" class="expense-list"></div>
+<div class="batch-bar" id="pendingBatch"><div><small id="selectedCount">已選取 0 筆</small><strong id="selectedTotal">NT$0</strong></div><button class="primary" id="openBatch" disabled>登記已匯款</button></div><p class="muted small" id="pendingDisclaimer">僅記錄報銷，不會執行銀行轉帳。</p></div>
+<div id="reviewPanel" hidden><div class="notice neutral" id="reviewNotice">比對銀行匯款紀錄，再確認是否已匯款。可一次核對同一位代墊人的多筆支出。</div><div class="review-batch" id="reviewControls"><label class="check-label"><input type="checkbox" id="reviewSelectAll"> 全選待核對代墊</label><button class="secondary" id="reviewBatch" disabled>批次核對（0 筆）</button></div><div id="reviewList" class="expense-list"></div></div>
 <div id="historyPanel" hidden><div id="historyList" class="expense-list"></div></div>
 </div></section>
 <section class="panel" data-panel="fixed"><div class="card"><div class="section-head"><div><h2>每月固定支出</h2><p>金額依年度調整，不會永久鎖死</p></div></div><div class="fixed-list" id="fixedList"></div></div></section>

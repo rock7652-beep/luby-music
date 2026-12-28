@@ -22,3 +22,66 @@ dialog{border:1px solid var(--line);border-radius:18px;padding:22px;width:min(ca
 @media(max-width:620px){.summary{grid-template-columns:1fr 1fr;gap:8px}.stat:first-child{grid-column:auto}.stat{padding:12px}.stat strong{font-size:19px}.hero{padding:18px 0 12px}.hero h1{font-size:24px}.tabs{display:none}.expense{gap:8px;padding:11px 10px}.money{font-size:15px}.review-banner{align-items:flex-start}.subtab{padding:9px 6px;font-size:13px}.batch-bar{padding:11px;gap:9px}.batch-bar strong{font-size:19px}.batch-bar button{font-size:14px;max-width:160px}.history-head{flex-wrap:wrap}}
 
 .review-batch{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:12px}.review-batch .secondary:disabled{opacity:.45;cursor:not-allowed}.review-action{display:block;margin-top:5px;margin-left:auto;padding:6px 10px;font-size:12px}
+
+/* Mobile-first compact overview and semantic reimbursement status. */
+.stat small{line-height:1.35;font-weight:600}
+.stat strong{font-variant-numeric:tabular-nums;line-height:1.2;overflow-wrap:anywhere}
+.stat-link{display:block;width:100%;text-align:left;position:relative;color:var(--ink);background:#fffaf4;border-color:#fed7aa}
+.stat-link small{color:#9a3412;display:flex;align-items:center;justify-content:space-between;gap:4px}
+.stat-arrow{font-size:20px;line-height:.8;font-weight:600;flex:none}
+.stat-link:focus-visible,.subtab:focus-visible{outline:2px solid #315f8c;outline-offset:3px}
+.stat.paid-stat{background:#f5fcf8;border-color:#d1fae5}
+.stat.paid-stat small,.stat.paid-stat strong{color:#166534}
+.reimburse-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;border:0;margin-bottom:12px}
+.subtab{--status-ink:#9a3412;--status-bg:#fff7ed;--status-border:#fdba74;display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:44px;padding:9px 8px;border:1px solid var(--line);border-radius:10px;color:var(--status-ink);background:#fff;font-size:14px;line-height:1.25;white-space:nowrap}
+.subtab[data-reim=review]{--status-ink:#1d4f91;--status-bg:#eff6ff;--status-border:#93c5fd}
+.subtab[data-reim=history]{--status-ink:#166534;--status-bg:#ecfdf3;--status-border:#86efac}
+.subtab.active{border-color:var(--status-border);color:var(--status-ink);background:var(--status-bg);box-shadow:inset 0 -2px 0 var(--status-border)}
+.status-dot{width:7px;height:7px;flex:none;background:currentColor;border-radius:50%}
+.subtab .tab-count{font-size:11px;line-height:1.2;font-weight:700;background:var(--status-bg);padding:3px 5px;border-radius:999px;min-width:16px;text-align:center;font-variant-numeric:tabular-nums}
+.subtab.active .tab-count{background:#ffffffc9}
+.pill{font-weight:600;line-height:1.4}
+.pill.pending{background:#fff7ed;color:#9a3412}
+.pill.review{background:#eff6ff;color:#1d4f91}
+.pill.paid{background:#dcfce7;color:#166534}
+.pill.conflict{background:#fef3f2;color:#b42318}
+.pill.company{background:#f2f4f7;color:#475467}
+.review-banner{background:#eff6ff;border-color:#bfdbfe;color:#1d4f91}
+.review-banner .text-button{color:#1d4f91}
+.preview-quick{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:10px 12px;background:#f5f8fc;border:1px solid #dbe4ef;border-radius:11px;margin-bottom:12px}
+.preview-quick button{color:#315f8c;background:white;border-color:#b5c9df;min-height:44px;padding:8px 12px;font-size:13px}
+.preview-quick span{color:var(--muted);font-size:12px;flex:1;min-width:120px}
+#pendingPanel .empty,#reviewPanel .empty,#historyPanel .empty{padding:24px 10px;font-size:13px}
+@media(max-width:759px){
+ .topbar{padding:9px 14px;min-height:51px}
+ .container{width:min(100% - 24px,1060px)}
+ .hero{padding:9px 0 4px}
+ .hero .eyebrow,.hero h1,.hero>p{display:none}
+ .hero #storageNotice{margin:0;padding:7px 10px;border-radius:9px;font-size:11px;line-height:1.45}
+ .summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:6px 0 10px}
+ .summary .stat{grid-column:auto;min-height:58px;padding:9px 12px;border-radius:11px;box-shadow:0 3px 8px #10182708}
+ .stat small{font-size:11px}
+ .stat strong{font-size:clamp(17px,4.6vw,21px);margin-top:3px}
+ .review-banner{margin-bottom:10px;padding:7px 10px;font-size:12px}
+ .card{padding:14px;border-radius:15px}
+ .section-head{margin-bottom:10px}
+ .section-head h2{font-size:18px}
+ .section-head p{font-size:12px;line-height:1.45}
+ .reimburse-tabs{gap:5px}
+ .subtab{min-height:44px;padding:7px 3px;font-size:12px;gap:3px;border-radius:9px}
+ .subtab .tab-count{font-size:10px;padding:2px 4px}
+ .status-dot{width:6px;height:6px}
+ .filters{gap:8px;margin-bottom:9px}
+ .filters select{min-height:44px;padding:8px;font-size:14px}
+ .check-label{font-size:12px}
+ .review-batch .secondary{min-height:44px;font-size:12px;padding:8px 10px}
+ .notice.neutral{padding:9px 11px;font-size:12px;line-height:1.5}
+ .expense-list{gap:7px}
+ .expense{padding:10px 11px;border-radius:11px}
+ .expense h3{font-size:14px}
+ .meta{gap:4px;font-size:11px}
+ .batch-bar{margin-top:12px}
+ .batch-bar button{min-height:44px}
+ .tabs{display:none}
+}
+@media(max-width:350px){.subtab{font-size:11px;gap:2px}.subtab .status-dot{display:none}.summary .stat{padding:8px 10px}.stat strong{font-size:17px}}
