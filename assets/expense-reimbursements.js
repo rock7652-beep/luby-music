@@ -49,7 +49,7 @@ async function mutate(fn){
 function setOptions(element,options,initial){const old=element.value;element.replaceChildren(...options.map(([v,t])=>new Option(t,v)));element.value=options.some(([v])=>v===old)?old:initial}
 function updatePayee(){const isPersonal=q('[name=payment]:checked')?.value==='個人代墊';$('payeeField').hidden=!isPersonal;$('payee').required=isPersonal}
 function resetForm(){formHome.appendChild($('expenseForm'));editing=null;$('expenseForm').reset();$('date').value=today();$('formTitle').textContent='新增一筆支出';$('saveExpense').textContent='儲存這筆支出';$('cancelEdit').hidden=true;$('payeeHelp').textContent='新增個人代墊會列為待報銷。';updatePayee()}
-function go(name){if(editing)resetForm();activePanel=name;qa('[data-panel]').forEach(x=>x.classList.toggle('active',x.dataset.panel===name));qa('[data-go]').forEach(x=>{x.classList.toggle('active',x.dataset.go===name);if(x.matches('.tab,.navbtn'))x.setAttribute('aria-current',x.dataset.go===name?'page':'false')});refresh();window.scrollTo({top:0,behavior:'instant'})}
+function go(name){if(editing)resetForm();activePanel=name;$('app').classList.toggle('reim-view',name==='reimburse');qa('[data-panel]').forEach(x=>x.classList.toggle('active',x.dataset.panel===name));qa('[data-go]').forEach(x=>{x.classList.toggle('active',x.dataset.go===name);if(x.matches('.tab,.navbtn'))x.setAttribute('aria-current',x.dataset.go===name?'page':'false')});refresh();window.scrollTo({top:0,behavior:'instant'})}
 function setSub(name){sub=name;selected.clear();reviewSelected.clear();qa('[data-reim]').forEach(x=>{x.classList.toggle('active',x.dataset.reim===name);x.setAttribute('aria-pressed',String(x.dataset.reim===name))});for(const n of ['pending','review','history'])$(n+'Panel').hidden=n!==name;renderReimburse()}
 function refresh(){
   const r=enriched(),l=ledger(),date=today(),month=date.slice(0,7),year=date.slice(0,4);
@@ -73,25 +73,45 @@ function renderRows(r=enriched()){
   $('recordCount').textContent='共 '+shown.length+' 筆 · '+money(sum(shown));
   $('expenseList').innerHTML=shown.length?shown.map(x=>'<article class="expense" data-record="'+esc(x.ref)+'"><div><h3>'+esc(x.item)+'</h3>'+rowMeta(x)+'</div><div class="money">'+money(x.amount)+(x.status==='paid'||x.status==='conflict'?'<div class="meta">已鎖定</div>':'<div class="record-actions">'+(x.status==='review'?'<button class="delete edit" data-review="'+esc(x.ref)+'">核對</button>':'')+(!x.base?'<button class="delete edit" data-edit="'+esc(x.ref)+'">編輯</button><button class="delete" data-delete="'+esc(x.ref)+'">刪除</button>':'')+'</div>')+'</div></article>').join(''):'<div class="empty">沒有符合條件的支出</div>';
 }
-function pendingRows(r=enriched()){const p=$('personFilter').value;return r.filter(x=>x.status==='pending'&&(p==='all'||x.payee===p)).sort(sortRows)}
+function pendingRows(r=enriched()){return r.filter(x=>x.status==='pending').sort(sortRows)}
+// Render only the details needed to recognize the expense; other fields remain
+// in the original expense detail and local storage record.
+function reimNote(r){
+  if(!r.note||(preview&&r.note==='Preview 示意資料'))return '';
+  return '<details class="reim-note"><summary>備註</summary><p>'+esc(r.note)+'</p></details>';
+}
+function reimLine(r,kind,knownUser=false){
+  const checked=kind==='pending'?selected.has(r.ref):reviewSelected.has(r.ref);
+  const attr=kind==='pending'?'data-pick':'data-review-pick';
+  const selectable=kind==='pending'||(r.status==='review'&&r.payment==='個人代墊');
+  const text='<span class="reim-item"><span class="reim-item-name">'+esc(r.item)+'</span><small>'+esc(r.date)+(!knownUser&&r.payee?' · '+esc(r.payee):'')+(r.status==='conflict'?' · 資料需確認':'')+'</small></span><strong class="reim-money">'+money(r.amount)+'</strong>';
+  return '<div class="reim-line">'+(selectable?'<label class="reim-pick"><input type="checkbox" '+attr+'="'+esc(r.ref)+'" '+(checked?'checked':'')+'>'+text+'</label>':'<div class="reim-pick readonly">'+text+'</div>')+reimNote(r)+(kind==='review'?(r.status==='review'?'<button type="button" class="text-button single-review" data-review="'+esc(r.ref)+'">核對 ›</button>':'<small class="muted conflict-note">請先確認歷史紀錄</small>'):'')+'</div>';
+}
 function renderReimburse(r=enriched(),l=ledger()){
-  const pending=r.filter(x=>x.status==='pending'),review=r.filter(x=>['review','conflict'].includes(x.status)),people=[...new Set(pending.map(x=>x.payee))].sort();
-  $('pendingCount').textContent=String(pending.length);$('reviewCount').textContent=String(review.length);$('historyCount').textContent=String(l.batches.length);
-  $('pendingControls').hidden=!pending.length;$('pendingBatch').hidden=!pending.length;$('pendingDisclaimer').hidden=!pending.length;$('reviewNotice').hidden=!review.length;$('reviewControls').hidden=!review.some(x=>x.status==='review'&&x.payment==='個人代墊');
+  const pending=pendingRows(r),review=r.filter(x=>['review','conflict'].includes(x.status)),people=[...new Set(pending.map(x=>x.payee))].sort((a,b)=>(a===owner?-1:b===owner?1:a.localeCompare(b,'zh-Hant')));
+  const paid=l.batches.filter(b=>!b.revokedAt);
+  $('pendingCount').textContent=String(pending.length);$('reviewCount').textContent=String(review.length);$('historyCount').textContent=String(paid.length);
+  $('pendingAmount').textContent=money(sum(pending));$('reviewAmount').textContent=money(sum(review));$('historyAmount').textContent=money(paid.reduce((n,b)=>n+Number(b.total||0),0));
+  $('pendingBatch').hidden=!pending.length;$('pendingDisclaimer').hidden=!pending.length;$('reviewNotice').hidden=!review.length;$('reviewControls').hidden=!review.some(x=>x.status==='review'&&x.payment==='個人代墊');
   $('previewQuickTools').hidden=!(preview&&!r.length&&!l.batches.length&&!Object.keys(l.reviews).length);
-  setOptions($('personFilter'),[['all','全部代墊人'],...people.map(p=>[p,p+' · '+money(sum(pending.filter(x=>x.payee===p)))])], 'all');
-  const visible=pendingRows(r);selected=new Set([...selected].filter(ref=>visible.some(x=>x.ref===ref)));
-  $('pendingList').innerHTML=visible.length?visible.map(x=>'<article class="expense"><label class="pick"><input type="checkbox" data-pick="'+esc(x.ref)+'" '+(selected.has(x.ref)?'checked':'')+'><span><h3>'+esc(x.item)+'</h3>'+rowMeta(x)+'</span></label><div class="money">'+money(x.amount)+'</div></article>').join(''):'<div class="empty">目前沒有待報銷款項</div>';
+  selected=new Set([...selected].filter(ref=>pending.some(x=>x.ref===ref)));
+  $('pendingList').innerHTML=pending.length?people.map(person=>{
+    const group=pending.filter(x=>x.payee===person);
+    return '<section class="reim-group"><div class="reim-group-head"><strong>'+esc(person)+'</strong><label class="reim-all"><input type="checkbox" data-payee-all="'+esc(person)+'">全選</label></div>'+group.map(x=>reimLine(x,'pending',true)).join('')+'</section>';
+  }).join(''):'<div class="empty">目前沒有待報銷款項</div>';
   reviewSelected=new Set([...reviewSelected].filter(ref=>review.some(x=>x.ref===ref&&x.status==='review'&&x.payment==='個人代墊')));
-  $('reviewList').innerHTML=review.length?review.sort(sortRows).map(x=>'<article class="expense"><div>'+(x.status==='review'&&x.payment==='個人代墊'?'<label class="pick"><input type="checkbox" data-review-pick="'+esc(x.ref)+'" '+(reviewSelected.has(x.ref)?'checked':'')+'><span><h3>'+esc(x.item)+'</h3>'+rowMeta(x)+'</span></label>':'<h3>'+esc(x.item)+'</h3>'+rowMeta(x))+'</div><div class="money">'+money(x.amount)+(x.status==='review'?'<button class="secondary review-action" data-review="'+esc(x.ref)+'">核對</button>':'<div class="meta">請先核對歷史紀錄</div>')+'</div></article>').join(''):'<div class="empty">沒有需要核對的歷史支出</div>';
-  $('historyList').innerHTML=l.batches.length?[...l.batches].sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))).map(b=>'<article class="history-card"><div class="history-head"><div><h3>'+esc(b.payee)+'・'+b.items.length+' 筆</h3><p class="history-meta">匯款 '+esc(b.date)+' · '+esc(b.id.slice(0,8))+(b.reference?' · '+esc(b.reference):'')+'</p></div><div class="money">'+money(b.total)+(b.revokedAt?'<div class="revoked">已撤銷</div>':' <span class="pill paid">已報銷</span>')+'</div></div><details><summary>查看支出明細</summary><ul>'+b.items.map(i=>'<li>'+esc(i.date)+'　'+esc(i.item)+'　'+money(i.amount)+'</li>').join('')+'</ul></details>'+(b.revokedAt?'<div class="revoked">撤銷：'+esc(b.undoReason)+' · '+esc(b.revokedAt.slice(0,10))+'</div>':'<button class="secondary" data-undo="'+esc(b.id)+'">撤銷標記</button>')+'</article>').join(''):'<div class="empty">還沒有報銷紀錄</div>';
-  updateSelection(visible);updateReviewSelection(review);
+  $('reviewList').innerHTML=review.length?'<div class="reim-group">'+review.sort(sortRows).map(x=>reimLine(x,'review')).join('')+'</div>':'<div class="empty">沒有需要核對的歷史支出</div>';
+  $('historyList').innerHTML=l.batches.length?[...l.batches].sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))).map(b=>'<article class="history-card compact-history"><div class="history-head"><div><h3>'+esc(b.payee)+'・'+b.items.length+' 筆</h3><p class="history-meta">匯款 '+esc(b.date)+'</p></div><div class="money">'+money(b.total)+(b.revokedAt?'<div class="revoked">已撤銷</div>':' <span class="pill paid">已報銷</span>')+'</div></div><details><summary>查看明細與紀錄</summary><p class="history-meta">批次 '+esc(b.id)+(b.reference?' · 匯款備註 '+esc(b.reference):'')+'</p><ul>'+b.items.map(i=>'<li>'+esc(i.date)+'　'+esc(i.item)+'　'+money(i.amount)+'</li>').join('')+'</ul>'+(b.revokedAt?'<div class="revoked">撤銷：'+esc(b.undoReason)+' · '+esc(b.revokedAt.slice(0,10))+'</div>':'<button type="button" class="secondary" data-undo="'+esc(b.id)+'">撤銷標記</button>')+'</details></article>').join(''):'<div class="empty">還沒有報銷紀錄</div>';
+  updateSelection(pending);updateReviewSelection(review);
 }
 function updateSelection(visible=pendingRows()){
-  const picked=visible.filter(x=>selected.has(x.ref));const people=new Set(picked.map(x=>x.payee));$('selectedCount').textContent='已選取 '+picked.length+' 筆';$('selectedTotal').textContent=money(sum(picked));
+  const picked=visible.filter(x=>selected.has(x.ref)),people=new Set(picked.map(x=>x.payee));$('selectedCount').textContent='已選取 '+picked.length+' 筆';$('selectedTotal').textContent=money(sum(picked));
   $('openBatch').disabled=!picked.length||people.size!==1;
-  const sel=$('personFilter').value;$('selectAll').disabled=sel==='all'&&new Set(visible.map(x=>x.payee)).size>1||!visible.length;
-  $('selectAll').checked=visible.length>0&&visible.every(x=>selected.has(x.ref));$('selectAll').indeterminate=picked.length>0&&picked.length<visible.length;
+  qa('[data-payee-all]').forEach(input=>{
+    const group=visible.filter(x=>x.payee===input.dataset.payeeAll);const count=group.filter(x=>selected.has(x.ref)).length;
+    input.checked=group.length>0&&count===group.length;input.indeterminate=count>0&&count<group.length;
+  });
+  qa('[data-pick]').forEach(input=>{input.checked=selected.has(input.dataset.pick);input.closest('.reim-line')?.classList.toggle('is-picked',input.checked)});
 }
 function edit(ref){
   const r=enriched().find(x=>x.ref===ref);if(!r||r.base||['paid','conflict'].includes(r.status))return;
@@ -137,11 +157,19 @@ $('expenseList').onclick=async e=>{const btn=e.target.closest('button');if(!btn)
   if(btn.dataset.delete){const ref=btn.dataset.delete;if(!confirm('確定刪除這筆支出？此動作不可復原。'))return;const ok=await mutate(()=>{const l=ledger(),r=rows().find(x=>x.ref===ref);if(!r||r.base||activeBatch(r,l))throw Error('已報銷支出不可刪除，請先撤銷。');write(key,custom().filter(x=>'custom:'+String(x.id)!==ref))});if(ok){resetForm();refresh();toast('已刪除支出')}}
 };
 for(const n of ['monthFilter','statusFilter'])$(n).onchange=()=>{if(editing)resetForm();renderRows()};
-$('personFilter').onchange=()=>{selected.clear();renderReimburse()};
-$('pendingList').onchange=e=>{const ref=e.target.dataset.pick;if(!ref)return;const visible=pendingRows(),r=visible.find(x=>x.ref===ref);if(!r)return;
-  if(e.target.checked){if(visible.some(x=>selected.has(x.ref)&&x.payee!==r.payee)){e.target.checked=false;alert('不同代墊人請分開報銷。');return;}selected.add(ref)}else selected.delete(ref);updateSelection(visible)
+$('pendingList').onchange=e=>{
+  const input=e.target,visible=pendingRows();
+  const r=visible.find(x=>x.ref===input.dataset.pick);
+  const isGroup=input.hasAttribute('data-payee-all');
+  if(!r&&!isGroup)return;
+  const payee=isGroup?input.dataset.payeeAll:r.payee;
+  const targets=isGroup?visible.filter(x=>x.payee===payee):[r];
+  if(input.checked&&visible.some(x=>selected.has(x.ref)&&x.payee!==payee)){
+    updateSelection(visible);alert('請先取消其他代墊人勾選，再登記此人的匯款。');return;
+  }
+  for(const row of targets){if(input.checked)selected.add(row.ref);else selected.delete(row.ref)}
+  updateSelection(visible);
 };
-$('selectAll').onchange=e=>{const visible=pendingRows();if(e.target.checked&&new Set(visible.map(x=>x.payee)).size>1){alert('請先選擇一位代墊人。');e.target.checked=false;return;}selected=new Set(e.target.checked?visible.map(x=>x.ref):[]);renderReimburse()};
 $('reviewList').onchange=e=>{const ref=e.target.dataset.reviewPick;if(!ref)return;if(e.target.checked)reviewSelected.add(ref);else reviewSelected.delete(ref);updateReviewSelection()};
 $('reviewSelectAll').onchange=e=>{reviewSelected=new Set(e.target.checked?enriched().filter(r=>r.status==='review'&&r.payment==='個人代墊').map(r=>r.ref):[]);renderReimburse()};
 $('reviewBatch').onclick=()=>review([...reviewSelected]);
@@ -151,7 +179,7 @@ $('reviewForm').onsubmit=async e=>{e.preventDefault();const targets=[...reviewTa
  const ok=await mutate(()=>{const l=ledger(),all=rows(),entries=targets.map(t=>{const r=all.find(x=>x.ref===t.ref);if(!r||signature(r)!==t.signature||state(r,l).status!=='review'||r.payment!=='個人代墊')throw Error('資料狀態已變更，請重新核對。');return r});for(const r of entries)l.reviews[r.ref]={payee,signature:signature(r),reviewedAt:new Date().toISOString()};if(decision==='paid')batch(l,entries,payee,date,reference);write(ledgerKey,l)});
  if(ok){$('reviewDialog').close();reviewSelected.clear();refresh();toast(decision==='paid'?'已補登歷史匯款':'已確認為待報銷')}
 };
-$('openBatch').onclick=()=>{const entries=pendingRows().filter(r=>selected.has(r.ref));if(!entries.length||new Set(entries.map(x=>x.payee)).size!==1)return;batchTarget=entries.map(x=>({ref:x.ref,signature:signature(x),payee:x.payee}));$('batchPerson').textContent=entries[0].payee+' · '+entries.length+' 筆';$('batchTotal').textContent=money(sum(entries));$('batchItems').textContent=entries.map(x=>x.item).join('、');$('paidDate').value=today();$('paidDate').max=today();$('batchRef').value='';$('confirmTransfer').checked=false;$('batchDialog').showModal()};
+$('openBatch').onclick=()=>{const entries=pendingRows().filter(r=>selected.has(r.ref));if(!entries.length||new Set(entries.map(x=>x.payee)).size!==1)return;batchTarget=entries.map(x=>({ref:x.ref,signature:signature(x),payee:x.payee}));$('batchPerson').textContent=entries[0].payee+' · '+entries.length+' 筆';$('batchTotal').textContent=money(sum(entries));$('batchItems').textContent=entries.map(x=>x.item).join('、');$('paidDate').value=today();$('paidDate').max=today();$('batchRef').value='';$('batchNoteDetails').open=false;$('confirmTransfer').checked=false;$('batchDialog').showModal()};
 $('batchForm').onsubmit=async e=>{e.preventDefault();if(!$('confirmTransfer').checked)return;const targets=[...batchTarget],date=$('paidDate').value,reference=$('batchRef').value.trim();
  const ok=await mutate(()=>{const l=ledger(),all=rows(),entries=targets.map(t=>{const r=all.find(x=>x.ref===t.ref);if(!r||signature(r)!==t.signature)throw Error('支出已變更，請關閉並重新選取。');const s=state(r,l);if(s.status!=='pending'||s.payee!==t.payee)throw Error('報銷狀態已變更，請關閉並重新選取。');return {...r,...s}});if(new Set(entries.map(x=>x.payee)).size!==1)throw Error('不同代墊人請分開報銷。');batch(l,entries,entries[0].payee,date,reference);write(ledgerKey,l)});
  if(ok){$('batchDialog').close();selected.clear();refresh();setSub('history');toast('已登記報銷，支出金額未重複計入')}
