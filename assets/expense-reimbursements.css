@@ -318,3 +318,25 @@ dialog{border:1px solid var(--line);border-radius:18px;padding:22px;width:min(ca
  .reim-card .subtab .tab-count{padding-inline:2px}
  .reim-card .status-title{gap:2px}
 }
+
+/* Final refinement: three overview amounts only on expense details. */
+.expense-overview{margin:0 0 12px}
+.shell .summary.overview-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0}
+.overview-grid .overview-stat{position:relative;display:flex;flex-direction:column;align-items:stretch;text-align:left;justify-content:flex-start;padding:12px 14px;min-height:88px}
+.overview-grid .overview-stat>strong{margin:6px 0 0;line-height:1.2;font-size:clamp(17px,2.7vw,25px)}
+.overview-grid .review-stat{background:#eff6ff;border-color:#bfdbfe}
+.overview-grid .review-stat small,.overview-grid .review-stat strong{color:#1d4f91}
+.overview-count{font-size:11px;line-height:1.2;color:#1d4f91;margin-top:3px}
+.overview-totals{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:5px 16px;padding:8px 2px 0;font-size:12px;color:var(--muted);line-height:1.45}
+.overview-totals b{color:var(--ink);font-variant-numeric:tabular-nums;font-size:13px}
+.overview-totals>span:last-child b{color:#166534}
+@media(max-width:759px){
+ .shell .summary.overview-grid{gap:5px}
+ .overview-grid .overview-stat{padding:9px 7px;min-height:76px;border-radius:10px}
+ .overview-grid .overview-stat>strong{font-size:clamp(13px,3.9vw,19px);margin-top:5px;overflow-wrap:anywhere}
+ .overview-grid .overview-stat small{font-size:10px;gap:2px}
+ .overview-grid .stat-arrow{font-size:16px}
+ .overview-count{font-size:10px}
+ .overview-totals{font-size:11px;gap:3px 8px;padding-top:7px}
+ .overview-totals b{font-size:11px}
+}
