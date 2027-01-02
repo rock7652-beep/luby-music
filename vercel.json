@@ -1,6 +1,7 @@
 {
   "functions": {
-    "api/expenses.js": { "regions": ["sin1"] }
+    "api/expenses.js": { "regions": ["sin1"] },
+    "api/class-seats.js": { "regions": ["sin1"] }
   },
   "rewrites": [
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },

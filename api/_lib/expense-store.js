@@ -23,7 +23,7 @@ export async function supabaseRpc(name, params) {
     throw new ExpenseError(503, 'unavailable', '暫時無法連線到雲端資料庫，請稍後再試。');
   }
   if (response.ok) return data;
-  if (data?.code === 'PGRST202') throw notReady('雲端支出資料表尚未建立。');
+  if (data?.code === 'PGRST202') throw notReady('雲端資料表尚未建立。');
   if (data?.code === '23505') throw new ExpenseError(409, 'conflict', '資料已在另一台裝置變更，請重新整理後再試。');
   // 資料庫訊息可能包含帳務內容，只留代碼供查詢
   console.error('expense rpc failed', name, response.status, data?.code || '');

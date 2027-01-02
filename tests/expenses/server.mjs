@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { startDb } from './db.mjs';
 import { createExpenseHandler } from '../../api/_lib/expense-handler.js';
+import { classIsFull, createClassSeatsHandler } from '../../api/_lib/class-seats.js';
 import adminAuth from '../../api/admin-auth.js';
 
 export const PASSWORD = 'local-test-only';
@@ -21,6 +22,7 @@ export async function startServer({ port = 0 } = {}) {
     if (control.fail) { const f = control.fail; if (f.once) control.fail = null; if (f.after) await db.rpc(name, params); throw f.error; }
     return db.rpc(name, params);
   });
+  const classSeats = createClassSeatsHandler((name, params) => { if (control.seatsDown) throw new Error('down'); return db.rpc(name, params); });
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x');
     const chunks = []; for await (const c of req) chunks.push(c);
@@ -30,6 +32,12 @@ export async function startServer({ port = 0 } = {}) {
     res.json = b => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(b)); return res; };
     if (url.pathname === '/api/admin-auth') return adminAuth(req, res);
     if (url.pathname === '/api/expenses') return expenses(req, res);
+    if (url.pathname === '/api/class-seats') return classSeats(req, res);
+    if (url.pathname === '/api/register') {
+      const body = JSON.parse(req.body); control.registered ||= [];
+      if (await classIsFull(db.rpc, body)) return res.status(409).json({ ok: false, code: 'class_full', error: '這個班已額滿' });
+      control.registered.push(body); return res.status(200).json({ ok: true });
+    }
     if (url.pathname === '/assets/expense-data.private.js' && control.privateData) { res.setHeader('Content-Type', 'text/javascript'); return res.end('window.LUBY_EXPENSE_DATA=' + JSON.stringify(control.privateData)); }
     const file = path.normalize(path.join(ROOT, url.pathname.endsWith('/') ? url.pathname + 'index.html' : url.pathname));
     try { if (!file.startsWith(ROOT)) throw 0; const data = await readFile(file); res.setHeader('Content-Type', (TYPES[path.extname(file)] || 'application/octet-stream') + '; charset=utf-8'); res.end(data); }
