@@ -1,0 +1,23 @@
+/* 保養預約後台：只由 /admin/guitar-care/ 載入，顧客預約頁不受影響 */
+body{font-weight:400}#adminPage label,#loginOverlay label{letter-spacing:0;text-transform:none}body::before{display:none}
+#adminPage .bar{margin:0;text-align:left;animation:none}.page-main{max-width:820px;padding-bottom:60px}
+#loginOverlay{display:none}#loginOverlay.show{display:grid}
+.page-head{margin-bottom:16px}.aw{display:flex;flex-direction:column}.page-head{order:0}.admin-slots-card{order:1}.admin-special-card{order:2}.admin-add-date-card{order:3}.advanced-card{order:4}
+.acard{margin-bottom:16px;padding:18px;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.acard-title{font-size:18px;font-weight:700;line-height:1.4}.section-intro{margin-bottom:14px}.section-copy p{color:var(--muted);font-size:15px}
+.slot-legend{display:none}
+.di{padding:14px 0 4px;border-top:1px solid var(--line)}.di-hdr{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px}.di-name{font-size:16px;font-weight:600}.di-name .pill{margin-left:6px}.pill.on{background:var(--ok-bg);color:var(--ok)}
+.di-btns{display:flex;gap:8px}.di-btns button{min-height:40px;padding:0 14px;border:1px solid #cfd4db;border-radius:10px;background:#fff;font-size:15px;font-weight:600}.di-btns .del-btn{color:var(--bad)}
+.slot-tags{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-bottom:12px}
+.slot{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:58px;padding:6px;border:1px solid #b9dccb;border-radius:10px;background:var(--ok-bg);color:var(--ok);text-align:center}
+.slot b{font-size:16px;line-height:1.35;font-variant-numeric:tabular-nums}.slot span{font-size:14px;line-height:1.35}
+.slot.closed{border-color:var(--line);background:var(--soft);color:var(--muted)}.slot.booked{border-color:#f0cfa8;background:var(--wait-bg);color:var(--wait)}.slot.checking{border-color:var(--line);background:#fff;color:var(--muted)}#bookingState{display:flex;align-items:center;flex-wrap:wrap;gap:0 10px}#bookingState.failed{color:var(--bad)}.slot.booked button{min-height:32px;padding:0 6px;border:0;background:none;color:var(--bad);font-size:14px;font-weight:600;text-decoration:underline}
+.add-form{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}.af,.cff{display:grid;gap:6px;min-width:0}.af label,.cff label{font-size:15px;font-weight:600}
+.slcb-title{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:15px;font-weight:600}
+.slotcbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}.slcb{position:relative}.slcb input{position:absolute;opacity:0}.slcb label{display:grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--muted);font-size:16px;cursor:pointer}.slcb input:checked+label{border-color:#b9dccb;background:var(--ok-bg);color:var(--ok);font-weight:600}.slcb input:focus-visible+label{outline:3px solid #7fb0e6;outline-offset:2px}
+.empty-hint{padding:20px;color:var(--muted);text-align:center}
+.advanced-card .acard-title{display:flex;justify-content:space-between;align-items:center;min-height:28px;cursor:pointer;font-size:16px}.advanced-card .acard-title::after{content:'收合';color:var(--link);font-size:15px}.advanced-card.collapsed .acard-title::after{content:'展開'}.advanced-card.collapsed>:not(.acard-title){display:none!important}
+.advanced-warning,.cfg-note{margin:10px 0;color:var(--muted);font-size:15px}.cfg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-bottom:14px}.cfg-ok{display:none;margin-top:8px;color:var(--ok);font-size:15px}
+.admin-toast{position:fixed;z-index:90;top:68px;left:50%;display:flex;align-items:flex-start;gap:10px;width:max-content;max-width:calc(100% - 32px);padding:12px 14px 12px 18px;border-radius:12px;background:var(--ink);color:#fff;box-shadow:0 10px 30px #0003;transform:translate(-50%,-12px);opacity:0;pointer-events:none;transition:.2s}#adminToast{display:flex}.admin-toast.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.admin-toast-dot{width:9px;height:9px;flex:none;margin-top:8px;border-radius:50%;background:#e0a773}.admin-toast.success .admin-toast-dot{background:#5fcb97}.admin-toast.error .admin-toast-dot{background:#ff8d80}.admin-toast-copy{display:grid}.admin-toast-title{font-size:15px}.admin-toast-detail{color:#ccd3dd;font-size:14px}.admin-toast-close{width:32px;height:28px;border:0;background:none;color:#ccd3dd;font-size:20px;line-height:1}
+@media(max-width:560px){.add-form{grid-template-columns:minmax(0,1fr)}.slot-tags{grid-template-columns:repeat(3,minmax(0,1fr))}}

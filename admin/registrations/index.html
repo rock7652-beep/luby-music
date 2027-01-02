@@ -4,24 +4,22 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#0d192b">
+<meta name="theme-color" content="#ffffff">
 <title>報名與班級｜陸比音樂</title>
-<link rel="stylesheet" href="/assets/admin-enrollment.css?v=20270102b">
+<link rel="stylesheet" href="/assets/admin.css?v=1">
+<link rel="stylesheet" href="/assets/admin-enrollment.css?v=3">
 </head>
 <body>
-<div class="hero">
-  <header><a href="/admin/">← 管理中心</a><button type="button" id="reload">重新整理</button></header>
-  <div class="hero-main">
-    <div><h1>報名與班級</h1><p id="updated">讀取中…</p></div>
-    <dl><div><dt>剩餘名額</dt><dd id="sumSeats">–</dd></div><div><dt>額滿班級</dt><dd id="sumFull">–</dd></div><div><dt>近 7 天報名</dt><dd id="sumNew">–</dd></div></dl>
-  </div>
-  <nav aria-label="檢視"><button type="button" data-view="classes" aria-pressed="true">班級名額 <span id="tabClasses"></span></button><button type="button" data-view="people" aria-pressed="false">報名名單 <span id="tabPeople"></span></button></nav>
-</div>
-<main>
+<header class="bar" data-page="registrations"><div class="bar-actions"><button type="button" id="reload">重新整理</button></div></header>
+<script src="/assets/admin-nav.js?v=1"></script>
+<main class="page-main">
+  <div class="page-head"><h1>報名與班級</h1><p id="updated">讀取中…</p></div>
+  <dl class="stats"><div><dt>剩餘名額</dt><dd id="sumSeats">–</dd></div><div><dt>額滿班級</dt><dd id="sumFull">–</dd></div><div><dt>近 7 天報名</dt><dd id="sumNew">–</dd></div></dl>
+  <div class="seg" role="group" aria-label="檢視"><button type="button" data-view="classes" aria-pressed="true">班級名額<span id="tabClasses"></span></button><button type="button" data-view="people" aria-pressed="false">報名名單<span id="tabPeople"></span></button></div>
   <p class="notice" id="preview" hidden>Preview：名額是測試用，報名名單是真正的資料（只能查看）。</p>
   <section id="classes">
     <p class="problem" id="seatProblem" role="alert" hidden></p>
-    <div class="sync" id="sync" hidden><div><strong id="syncTitle"></strong><p>這些班還是預設的 6 位。依名單扣除已報名人數，避免超收。</p></div><button type="button" id="syncApply">依名單帶入</button></div>
+    <div class="sync" id="sync" hidden><div><strong id="syncTitle"></strong><p>這些班還是預設的 6 位。依名單扣除已報名人數，避免超收。</p></div><button type="button" class="primary" id="syncApply">依名單帶入</button></div>
     <div class="chips" id="days" role="group" aria-label="篩選班級"></div>
     <div class="days" id="classList"></div>
     <p class="hint">名額是「還能再收幾位」，每班預設 6 位。線上報名會自動減 1，到 0 自動額滿；取消報名請按＋釋出。<span id="unmatched"></span></p>
@@ -39,9 +37,9 @@
   </section>
 </main>
 <div class="selection" id="selection" hidden><strong id="selectedCount"></strong><button type="button" id="clearSelection">取消</button><button type="button" class="danger" id="trashSelected">移至回收區</button></div>
-<dialog id="trashDialog"><form method="dialog"><h2>移至回收區</h2><p id="trashNames"></p><p class="soft">資料會備份到 registrations_trash，可以救回。</p><label id="releaseRow"><input type="checkbox" id="releaseSeats" checked><span id="releaseText"></span></label><div><button value="cancel">取消</button><button value="ok" class="danger">移至回收區</button></div></form></dialog>
-<div id="toast" role="status" hidden></div>
+<dialog id="trashDialog"><form method="dialog"><h2>移至回收區</h2><p id="trashNames"></p><p class="soft">資料會備份到 registrations_trash，可以救回。</p><label id="releaseRow"><input type="checkbox" id="releaseSeats" checked><span id="releaseText"></span></label><div><button class="secondary" value="cancel">取消</button><button value="ok" class="primary confirm-danger">移至回收區</button></div></form></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
 <script src="/assets/class-schedule.js"></script>
-<script src="/assets/admin-enrollment.js?v=20270102b"></script>
+<script src="/assets/admin-enrollment.js?v=3"></script>
 </body>
 </html>
