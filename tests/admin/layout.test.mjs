@@ -73,7 +73,7 @@ test('顧客預約頁不顯示任何後台元件', async () => {
   const page = await open(390, false); await page.goto(app.url + '/guitar-care/'); await page.locator('#bookingForm, form').first().waitFor();
   for (const id of ['#loginOverlay', '#adminPage', '#adminToast']) assert.equal(await page.isVisible(id), false, id);
   assert.equal(await page.locator('link[href*="/assets/admin"]').count(), 0);
-  await page.waitForFunction(k => { const e = [...document.querySelectorAll('[data-date]')].find(x => x.dataset.date + '|' + x.dataset.time === k); return !e || e.disabled || e.closest('.booked,.disabled') || e.classList.contains('booked'); }, special() + '|14:00'); assert.equal(page.reads, 1); assert.deepEqual(page.errors, []); await page.context().close();
+await page.locator('.date-tab', { hasText: '可選' }).first().waitFor(); assert.equal(page.reads, 1); assert.deepEqual(page.errors, []); await page.context().close();
 });
 
 test('保養預約：未確認前不顯示可預約、自動更新、失敗可重讀、取消以實際結果為準', async () => {
@@ -95,4 +95,34 @@ test('保養預約：未確認前不顯示可預約、自動更新、失敗可�
   page.down = true; await page.clock.runFor(20500); await page.locator('#bookingState.failed').waitFor();
   page.down = false; await page.click('#bookingState button'); await page.locator('#bookingState:not(.failed)', { hasText: '更新於' }).waitFor();
   assert.deepEqual(page.errors, []); await page.context().close();
+});
+
+test('顧客預約表單：字級、先選日期再選時段、約滿不可選、保留已選、送出內容不變', async () => {
+  for (const width of [320, 390, 820, 1440]) {
+    const page = await open(width, false); await page.goto(app.url + '/guitar-care/'); await page.locator('.date-tab', { hasText: '可選' }).first().waitFor();
+    const small = await audit(page); assert.deepEqual(small.bad.filter(x => parseFloat(x) < 14), []); assert.ok(small.overflow <= 0, String(width)); assert.equal(small.h1, 1);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/form-${width}.png`, fullPage: true }); assert.deepEqual(page.errors, []); await page.context().close();
+  }
+  const page = await open(390, false); await page.clock.install({ time: new Date('2027-01-09T03:30:00Z') }); // 台灣週六 11:30
+  let release; page.hold = new Promise(r => { release = r; }); page.booked = ['2027-01-09|14:00', '2027-01-16|10:00'];
+  const posts = []; await page.route(/script\.google/, async route => { if (route.request().method() !== 'POST') return route.fallback(); posts.push(JSON.parse(route.request().postData())); return route.fulfill({ body: 'ok' }); });
+  await page.goto(app.url + '/guitar-care/'); await page.locator('.date-tab').first().waitFor();
+  const slot = (d, t) => page.locator(`input[data-date="${d}"][data-time="${t}"]`), tap = (d, t) => page.locator(`.tsi:has(input[data-date="${d}"][data-time="${t}"]) label`).click();
+  assert.equal(await page.locator('#dateSlotsContainer input:enabled').count(), 0); assert.match(await page.textContent('.date-tab'), /確認中/); release();
+  await page.locator('.date-tab', { hasText: '可選 5 個' }).first().waitFor(); // 10、11 點已過，14:00 約滿
+  assert.equal(await slot('2027-01-09', '11:00').isDisabled(), true); assert.equal(await slot('2027-01-09', '14:00').isDisabled(), true); assert.equal(await page.locator('.date-block:visible').count(), 1);
+  // 未填就送出：不可寫入
+  await page.click('#submitBtn'); assert.equal(await page.isVisible('#slotErr'), true); assert.equal(posts.length, 0);
+  await page.fill('#fname', '測試'); await page.fill('#fphone', '0912-345-678'); await page.fill('#femail', 'a@example.com'); await page.selectOption('#fqty', '2'); await page.check('#fconsent');
+  await tap('2027-01-09', '15:00'); await page.locator('.date-tab').nth(1).click(); await tap('2027-01-16', '11:00'); assert.match(await page.textContent('.picked'), /1月9日（六） 15:00、1月16日（六） 11:00/);
+  // 其中一個剛被別人約走：說明並保留另一個
+  page.booked.push('2027-01-16|11:00'); await page.clock.runFor(60500); await page.locator('.warn', { hasText: '1月16日（六） 11:00 剛被預約' }).waitFor();
+  assert.equal(await slot('2027-01-09', '15:00').isChecked(), true); assert.equal(await slot('2027-01-16', '11:00').isDisabled(), true); assert.equal(await page.inputValue('#fname'), '測試');
+  await page.click('#submitBtn'); assert.match(await page.textContent('#slotErr'), /請選 2 個時段（已選 1 個）/); assert.equal(posts.length, 0);
+  await tap('2027-01-16', '12:00'); await page.click('#submitBtn'); await page.locator('#successScreen').waitFor({ state: 'visible' });
+  assert.deepEqual(posts, [['1月9日（六） 15:00', '2027-01-09|15:00'], ['1月16日（六） 12:00', '2027-01-16|12:00']].map(([booking_date, booking_date_key]) => ({ action: 'addBooking', name: '測試', phone: '0912-345-678', email: 'a@example.com', booking_date, booking_date_key, guitar_qty: '2 把', notes: '無' })));
+  // 讀不到預約：不可選，提供重讀
+  const down = await open(390, false); down.down = true; await down.goto(app.url + '/guitar-care/'); await down.locator('.slots-note.warn button').waitFor(); assert.equal(await down.locator('#dateSlotsContainer input').count(), 0);
+  down.down = false; await down.click('.slots-note.warn button'); await down.locator('.date-tab', { hasText: '可選' }).first().waitFor();
+  assert.deepEqual([...page.errors, ...down.errors], []); await Promise.all([page.context().close(), down.context().close()]);
 });

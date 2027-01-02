@@ -20,79 +20,77 @@ window.__lubyBookingsPrefetch = fetch('https://script.google.com/macros/s/AKfycb
 <style>
 :root {
   --ink:#28231f;--warm:#352e29;--gold:#9b8067;--cream:#f4f0e9;
-  --paper:#f8f6f1;--muted:#817970;--border:#ded8cf;--error:#b9564e;
+  --paper:#f8f6f1;--muted:#6f665d;--border:#ded8cf;--error:#b9564e;
   --surface:#fffdfa;--surface-soft:#f2eee7;--success:#47705b;
   --ab:#1a1f2e;--ac:#242938;--abr:#353b52;--aa:#4f8ef7;
 }
 *{box-sizing:border-box;margin:0;padding:0;}
-body{background:var(--paper);color:var(--ink);font-family:'Noto Sans TC',sans-serif;font-weight:300;min-height:100vh;-webkit-font-smoothing:antialiased;}
+body{background:var(--paper);color:var(--ink);font-family:'Noto Sans TC',sans-serif;font-weight:400;min-height:100vh;-webkit-font-smoothing:antialiased;}
 body::before{content:'';position:fixed;inset:0;background:radial-gradient(circle at 50% 0%,rgba(255,255,255,.92),transparent 42%);pointer-events:none;z-index:0;}
 .page{display:none;}.page.active{display:block;}
 
-/* FRONT */
-#frontPage{position:relative;z-index:1;}
-.container{max-width:720px;margin:0 auto;padding:72px 22px 80px;}
-header{text-align:center;margin-bottom:48px;animation:fadeDown 0.8s ease both;}
-.brand-ornament{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:18px;}
+/* FRONT：內文與輸入 16、輔助 14–15、區塊標題 18 */
+#frontPage{position:relative;z-index:1;font-size:16px;line-height:1.7;}
+.container{max-width:680px;margin:0 auto;padding:44px 20px 56px;}
+header{text-align:center;margin-bottom:28px;}
+.brand-ornament{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:10px;}
 .ornament-line{flex:1;max-width:82px;height:1px;background:linear-gradient(90deg,transparent,var(--border));}
 .ornament-line.r{background:linear-gradient(90deg,var(--border),transparent);}
-.brand-name{font-family:'Noto Serif TC',serif;font-size:2rem;font-weight:600;color:var(--warm);letter-spacing:0.2em;margin:0 0 7px .2em;}
-.brand-sub{font-family:'Cormorant Garamond',serif;font-size:.82rem;color:var(--muted);letter-spacing:.36em;text-transform:uppercase;}
-.page-title{margin-top:28px;font-family:'Noto Serif TC',serif;font-size:1.05rem;font-weight:400;color:var(--warm);letter-spacing:0.18em;display:inline-block;}
-.page-title::before,.page-title::after{content:'—';color:var(--border);margin:0 11px;}
-.form-card{background:rgba(255,253,250,.9);border:1px solid var(--border);border-radius:14px;padding:44px 42px 34px;box-shadow:0 18px 60px rgba(65,53,42,.06);backdrop-filter:blur(8px);animation:fadeUp 0.9s ease 0.2s both;}
-@media(max-width:520px){.container{padding:46px 15px 58px}.form-card{padding:28px 18px 22px;border-radius:12px}.brand-name{font-size:1.65rem}.brand-ornament svg{width:36px;height:36px}.page-title{font-size:.92rem}.page-title::before,.page-title::after{margin:0 6px}}
-.sec-label{font-family:'Noto Serif TC',serif;font-size:.8rem;font-weight:600;color:var(--warm);letter-spacing:.18em;margin-bottom:18px;padding-bottom:11px;border-bottom:1px solid var(--border);}
-.form-sec{margin-bottom:36px;}
-.fg{margin-bottom:16px;}
-label{display:block;font-size:0.78rem;color:var(--muted);letter-spacing:0.06em;margin-bottom:8px;}
-label .req{color:var(--gold);margin-left:2px;}
-input[type=text],input[type=tel],input[type=email],select,textarea{width:100%;min-height:46px;padding:11px 14px;border:1px solid var(--border);border-radius:7px;background:var(--surface);font-family:'Noto Sans TC',sans-serif;font-size:.88rem;font-weight:300;color:var(--ink);outline:none;transition:border-color .2s,box-shadow .2s,background .2s;-webkit-appearance:none;}
-input[type=text]:focus,input[type=tel]:focus,input[type=email]:focus,select:focus,textarea:focus{border-color:var(--gold);background:white;box-shadow:0 0 0 3px rgba(155,128,103,.1);}
-input::placeholder,textarea::placeholder{color:#c5bab0;}
-textarea{resize:vertical;min-height:76px;line-height:1.7;}
-select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23b8892a' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:34px;cursor:pointer;}
-.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-@media(max-width:440px){.field-row{grid-template-columns:1fr;}}
-.ferr{font-size:0.72rem;color:var(--error);margin-top:4px;display:none;}
+.brand-name{font-family:'Noto Serif TC',serif;font-size:18px;font-weight:600;color:var(--muted);letter-spacing:.2em;margin-left:.2em;line-height:1.5;}
+.page-title{margin-top:4px;font-family:'Noto Serif TC',serif;font-size:30px;font-weight:600;line-height:1.35;color:var(--warm);letter-spacing:.06em;}
+.form-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:34px 36px 32px;box-shadow:0 18px 60px rgba(65,53,42,.06);}
+.sec-label{font-family:'Noto Serif TC',serif;font-size:19px;font-weight:600;line-height:1.5;color:var(--warm);margin-bottom:14px;}
+.form-sec{margin-bottom:28px;padding-bottom:28px;border-bottom:1px solid var(--border);}
+.form-sec:last-of-type{margin-bottom:18px;}
+.fg{margin-bottom:16px;}.form-sec>.fg:last-child{margin-bottom:0;}
+label{display:block;font-size:16px;color:var(--warm);font-weight:500;margin-bottom:6px;}
+label .req{color:var(--error);}label small,.fine{color:var(--muted);font-size:14px;font-weight:400;line-height:1.7;}
+input[type=text],input[type=tel],input[type=email],select,textarea{width:100%;min-height:50px;padding:11px 14px;border:1px solid #cfc7bb;border-radius:10px;background:#fff;font-family:'Noto Sans TC',sans-serif;font-size:16px;font-weight:400;color:var(--ink);outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;}
+input[type=text]:focus,input[type=tel]:focus,input[type=email]:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(155,128,103,.2);}
+input::placeholder,textarea::placeholder{color:#8f857a;}
+textarea{display:block;resize:vertical;min-height:96px;line-height:1.7;}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236f6459' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 15px center;padding-right:36px;cursor:pointer;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;}
+.ferr{font-size:15px;color:var(--error);margin-top:6px;display:none;}
 .fg.has-error input,.fg.has-error select,.fg.has-error textarea{border-color:var(--error);}
 .fg.has-error .ferr{display:block;}
-.date-slots-wrap{display:flex;flex-direction:column;gap:14px;}
-.date-block{border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--surface);}
-.date-block-hd{background:var(--surface-soft);padding:12px 15px;font-family:'Noto Serif TC',serif;font-size:.84rem;color:var(--warm);font-weight:600;letter-spacing:.08em;}
-.time-slots{display:grid;grid-template-columns:repeat(4,1fr);padding:10px;gap:7px;}
+.fee-table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.5;}
+.fee-table th{padding:0 8px 8px;color:var(--muted);font-size:14px;font-weight:500;text-align:left;border-bottom:1px solid var(--border);}
+.fee-table td{padding:11px 8px;border-bottom:1px solid #ece7df;font-variant-numeric:tabular-nums;}
+.fee-table td:first-child{font-weight:500;color:var(--warm);white-space:nowrap;}
+.fee-table th:first-child,.fee-table td:first-child{padding-left:0;}.fee-table th:last-child,.fee-table td:last-child{padding-right:0;}
+.fine{margin-top:12px;}@media(min-width:521px){.fee-table br{display:none;}}
+.notice-box{margin:0;padding:0 0 0 20px;color:#574e46;}.notice-box li{padding-left:2px;}.notice-box li+li{margin-top:6px;}.notice-box strong{color:var(--warm);font-weight:600;}
+#frontPage a{color:#7d5f43;font-weight:500;}
+#multiSlotHint{margin-top:10px;padding:10px 14px;background:#fbf3e2;border-radius:10px;color:#6b531a;font-size:15px;}
+/* 先選日期，再選時段 */
+.date-tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-bottom:16px;}
+.date-tab{display:grid;justify-items:center;align-content:center;min-height:64px;padding:6px 4px;border:1px solid #cfc7bb;border-radius:10px;background:#fff;color:var(--warm);font:500 16px/1.4 'Noto Sans TC',sans-serif;cursor:pointer;white-space:nowrap;}
+.date-tab span{color:var(--muted);font-size:14px;font-weight:400;}
+.date-tab[aria-pressed=true]{border-color:var(--warm);background:var(--surface-soft);box-shadow:inset 0 0 0 1px var(--warm);}
+.date-tab.full{color:#857b71;background:#f4f1ec;}
+.date-block-hd{margin-bottom:10px;font-weight:500;color:var(--warm);}
+.time-slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.tsi{position:relative;}
 .tsi input{position:absolute;opacity:0;width:0;height:0;}
-.tsi label{display:flex;min-height:44px;align-items:center;justify-content:center;padding:9px 4px;border:1px solid var(--border);border-radius:7px;font-size:.82rem;color:var(--warm);cursor:pointer;transition:all .18s;user-select:none;flex-direction:column;gap:1px;background:var(--surface);}
-.tsi input:checked+label{background:var(--warm);border-color:var(--warm);color:white;box-shadow:0 4px 12px rgba(53,46,41,.13);}
-.tsi label:hover{background:var(--cream);border-color:#c8bbae;}
-.tsi input:focus-visible+label{outline:2px solid var(--gold);outline-offset:2px;}
-.tsi.booked label{background:#f1eee9;color:#b9b1a8;cursor:not-allowed;}
-.tsi.booked label::after{content:'已約';font-size:0.62rem;color:#b8a898;}
-.tsi.closed label{background:#f6f4f1;color:#c8c1ba;cursor:not-allowed;}
-.tsi.closed label::after{content:'關閉';font-size:0.62rem;color:#ccc;}
-.date-block.loading{opacity:.72;}
-.date-block.loading .tsi label{color:#aaa39b;background:#f8f6f2;cursor:default;}
-.slots-loading-note{font-size:.72rem;color:var(--muted);margin-top:10px;text-align:center;letter-spacing:.06em;}
-@media(max-width:520px){.time-slots{grid-template-columns:repeat(2,1fr)}.tsi label{min-height:48px;font-size:.86rem}}
-.fee-table{width:100%;border-collapse:collapse;font-size:0.76rem;margin-top:6px;}
-.fee-table{border-radius:9px;overflow:hidden;border-style:hidden;box-shadow:0 0 0 1px var(--border);}
-.fee-table th{background:var(--surface-soft);color:var(--warm);font-weight:600;padding:9px 10px;text-align:left;border:1px solid var(--border);font-family:'Noto Serif TC',serif;}
-.fee-table td{padding:9px 10px;border:1px solid var(--border);color:var(--ink);line-height:1.55;background:var(--surface);}
-.fee-table tr:nth-child(even) td{background:#fbf9f5;}
-@media(max-width:520px){.fee-table{font-size:.7rem}.fee-table th,.fee-table td{padding:8px 6px}}
-.notice-box{background:var(--surface-soft);border:1px solid var(--border);border-radius:9px;padding:16px 17px;margin-bottom:22px;font-size:.78rem;color:#655d55;line-height:1.9;}
-.notice-box .nt{font-weight:600;color:var(--warm);letter-spacing:.12em;margin-bottom:6px;font-family:'Noto Serif TC',serif;}
-.submit-btn{width:100%;min-height:52px;padding:14px;background:var(--warm);color:white;border:none;border-radius:8px;font-family:'Noto Serif TC',serif;font-size:.93rem;font-weight:600;letter-spacing:.24em;cursor:pointer;transition:transform .2s,background .2s,box-shadow .2s;box-shadow:0 8px 22px rgba(53,46,41,.13);}
-.submit-btn:hover{background:#4a4039;transform:translateY(-1px);}
-.submit-btn:active{transform:translateY(0);}
-.submit-btn:disabled{opacity:0.5;cursor:not-allowed;}
-.success-screen{display:none;text-align:center;padding:40px 16px;animation:fadeUp 0.6s ease both;}
-.success-icon{width:56px;height:56px;margin:0 auto 18px;background:#f0f9f4;border-radius:50%;display:flex;align-items:center;justify-content:center;}
-.success-title{font-family:'Noto Serif TC',serif;font-size:1.2rem;font-weight:700;color:var(--warm);letter-spacing:0.15em;margin-bottom:9px;}
-.success-msg{font-size:0.84rem;color:var(--muted);line-height:1.9;}
-footer{text-align:center;margin-top:34px;font-size:.7rem;color:var(--muted);letter-spacing:.1em;opacity:.72;animation:fadeUp 1s ease .5s both;}
-.admin-link{display:inline-block;margin-top:8px;font-size:0.68rem;color:#bbb;opacity:0.35;cursor:pointer;transition:opacity 0.2s;}
-.admin-link:hover{opacity:0.8;}
+.tsi label{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:54px;margin:0;padding:4px;border:1px solid #cfc7bb;border-radius:10px;background:#fff;font-size:17px;line-height:1.3;color:var(--warm);cursor:pointer;user-select:none;font-variant-numeric:tabular-nums;}
+.tsi input:checked+label{background:var(--warm);border-color:var(--warm);color:#fff;}
+.tsi input:focus-visible+label,.date-tab:focus-visible,.submit-btn:focus-visible{outline:3px solid #c9a27c;outline-offset:2px;}
+.tsi.off label{background:#f4f1ec;border-color:#e6e0d7;color:#857b71;cursor:not-allowed;}.tsi.off label span{font-size:14px;}
+.picked{margin-top:14px;padding:11px 14px;border-radius:10px;background:var(--surface-soft);color:var(--warm);}.picked b{font-weight:600;}
+.slots-note{padding:12px 14px;border-radius:10px;background:var(--surface-soft);font-size:15px;color:#574e46;}.slots-note.warn{margin-top:12px;background:#f9eae7;color:#8c382e;}
+.slots-note button{border:0;background:none;color:#7d5f43;font:600 15px 'Noto Sans TC',sans-serif;min-height:40px;padding:0 4px;text-decoration:underline;cursor:pointer;}
+.consent{display:flex;align-items:flex-start;gap:10px;margin:0;font-size:15px;font-weight:400;line-height:1.65;color:var(--ink);cursor:pointer;}
+.consent input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--warm);}
+.submit-btn{width:100%;min-height:56px;padding:12px;background:var(--warm);color:#fff;border:none;border-radius:10px;font-family:'Noto Sans TC',sans-serif;font-size:18px;font-weight:500;letter-spacing:.06em;cursor:pointer;}
+.submit-btn:hover{background:#4a4039;}
+.submit-btn:disabled{opacity:.5;cursor:not-allowed;}
+.success-screen{display:none;text-align:center;padding:30px 0;}
+.success-icon{width:60px;height:60px;margin:0 auto 18px;background:#e9f4ee;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+.success-title{font-family:'Noto Serif TC',serif;font-size:24px;font-weight:600;color:var(--warm);margin-bottom:10px;}
+.success-msg{color:#574e46;line-height:1.9;}
+footer{text-align:center;margin-top:28px;font-size:14px;color:var(--muted);}
+@media(max-width:520px){.container{padding:28px 14px 44px;}.form-card{padding:24px 18px 22px;}.page-title{font-size:28px;}.field-row{grid-template-columns:1fr;}.time-slots{grid-template-columns:repeat(3,1fr);}.date-tabs{grid-template-columns:repeat(2,1fr);}.fee-table{font-size:15px;}.fee-table th,.fee-table td{padding-left:5px;padding-right:5px;}}
 .spinner{display:inline-block;width:13px;height:13px;border:2px solid rgba(245,240,232,0.3);border-top-color:var(--cream);border-radius:50%;animation:spin 0.8s linear infinite;vertical-align:middle;margin-right:5px;}
 
 /* 後台樣式在 /assets/admin-care.css，只由 /admin/guitar-care/ 載入；顧客頁一律隱藏後台元件 */
@@ -136,53 +134,52 @@ footer{text-align:center;margin-top:34px;font-size:.7rem;color:var(--muted);lett
       <div class="ornament-line r"></div>
     </div>
     <div class="brand-name">陸比音樂</div>
-    <div class="brand-sub">Luby Music</div>
-    <div class="page-title">吉他保養預約</div>
+    <h1 class="page-title">吉他保養預約</h1>
   </header>
 
   <div class="form-card" id="formCard">
     <form id="bookingForm" novalidate>
       <div class="form-sec">
-        <div class="sec-label">保養費用說明</div>
+        <div class="sec-label">保養費用</div>
         <table class="fee-table">
           <tr><th>樂器</th><th>小保養</th><th>大保養</th><th>琴弦（另計）</th></tr>
-          <tr><td>吉他</td><td>$500</td><td>$800–$1,000</td><td>六條 $220–$760</td></tr>
-          <tr><td>烏克麗麗</td><td>$500</td><td>$800</td><td>四條 $200–$530</td></tr>
-          <tr><td>電吉他</td><td>$600</td><td>$1,500</td><td>六條 $180–$540</td></tr>
-          <tr><td>電貝斯</td><td>$600</td><td>$1,500</td><td>四條 $600</td></tr>
+          <tr><td>吉他</td><td>$500</td><td>$800–$1,000</td><td>六條 <br>$220–$760</td></tr>
+          <tr><td>烏克麗麗</td><td>$500</td><td>$800</td><td>四條 <br>$200–$530</td></tr>
+          <tr><td>電吉他</td><td>$600</td><td>$1,500</td><td>六條 <br>$180–$540</td></tr>
+          <tr><td>電貝斯</td><td>$600</td><td>$1,500</td><td>四條 <br>$600</td></tr>
         </table>
-        <div style="margin-top:9px;font-size:0.73rem;color:var(--muted);line-height:1.7;">
+        <div class="fine">
           保養須同時更換琴弦，自備琴弦酌收 $100–$150 換弦工本費。通常以小保養收件，Fret 生鏽/指板霉裂/較多灰塵則以大保養收件，以現場評估為主。
         </div>
       </div>
 
       <div class="form-sec">
         <div class="sec-label">預約須知</div>
-        <div class="notice-box">
-          <div class="nt">重要事項</div>
-          未預約/平日仍可收件，以現場順序施作，通常隔日取件，件數多則 +1 工作天（不含週日）。<br>
-          保養約 1 小時，請準時送件。<strong>若需送兩件，請預約兩個時段</strong>（一個時段以一件為主）。<br>
-          最佳保養週期：2–3 個月一次。Line 諮詢：<a href="https://line.me/R/ti/p/@gay6872z" target="_blank" style="color:var(--gold);font-weight:500;text-decoration:none;border-bottom:1px solid var(--gold);">@gay6872z</a>
-        </div>
+        <ul class="notice-box">
+          <li>未預約／平日仍可收件，以現場順序施作，通常隔日取件，件數多則 +1 工作天（不含週日）。</li>
+          <li>保養約 1 小時，請準時送件。<strong>若需送兩件，請預約兩個時段</strong>（一個時段以一件為主）。</li>
+          <li>最佳保養週期：2–3 個月一次。</li>
+          <li>Line 諮詢：<a href="https://line.me/R/ti/p/@gay6872z" target="_blank" rel="noopener">@gay6872z</a></li>
+        </ul>
       </div>
 
       <div class="form-sec">
         <div class="sec-label">客戶資訊</div>
         <div class="field-row">
           <div class="fg" id="fg-name">
-            <label>姓名 <span class="req">*</span></label>
-            <input type="text" id="fname" placeholder="您的姓名">
+            <label for="fname">姓名 <span class="req">*</span></label>
+            <input type="text" id="fname" autocomplete="name" placeholder="您的姓名">
             <div class="ferr">請填寫姓名</div>
           </div>
           <div class="fg" id="fg-phone">
-            <label>聯絡電話 <span class="req">*</span></label>
-            <input type="tel" id="fphone" placeholder="09xx-xxxxxx">
+            <label for="fphone">聯絡電話 <span class="req">*</span></label>
+            <input type="tel" id="fphone" autocomplete="tel" placeholder="09xx-xxxxxx">
             <div class="ferr">請填寫有效電話</div>
           </div>
         </div>
         <div class="fg" id="fg-email">
-          <label>Email <span class="req">*</span> <span style="color:var(--muted);font-size:0.7rem;">（確認信將寄至此信箱）</span></label>
-          <input type="email" id="femail" placeholder="your@email.com">
+          <label for="femail">Email <span class="req">*</span> <small>確認信會寄到這裡</small></label>
+          <input type="email" id="femail" autocomplete="email" placeholder="your@email.com">
           <div class="ferr">請填寫有效 Email</div>
         </div>
       </div>
@@ -190,7 +187,7 @@ footer{text-align:center;margin-top:34px;font-size:.7rem;color:var(--muted);lett
       <div class="form-sec">
         <div class="sec-label">送修件數</div>
         <div class="fg" id="fg-qty">
-          <label>件數 <span class="req">*</span></label>
+          <label for="fqty">件數 <span class="req">*</span></label>
           <select id="fqty" onchange="onQtyChange()">
             <option value="">請選擇</option>
             <option value="1">1 把</option>
@@ -200,7 +197,7 @@ footer{text-align:center;margin-top:34px;font-size:.7rem;color:var(--muted);lett
           </select>
           <div class="ferr">請選擇件數</div>
         </div>
-        <div id="multiSlotHint" style="display:none;margin-top:6px;padding:9px 12px;background:#fffbf0;border:1px solid #e8d89a;border-radius:1px;font-size:0.76rem;color:#7a6020;line-height:1.7;">
+        <div id="multiSlotHint" style="display:none">
           送修 2 把以上請複選對應數量的時段（每把各需一個時段）
         </div>
       </div>
@@ -209,20 +206,20 @@ footer{text-align:center;margin-top:34px;font-size:.7rem;color:var(--muted);lett
         <div class="sec-label" id="slotSectionLabel">選擇預約時段</div>
         <div class="fg" id="fg-slot">
           <div id="dateSlotsContainer" class="date-slots-wrap">
-            <div style="padding:22px;text-align:center;color:var(--muted);font-size:0.82rem;">正在確認可預約時段…</div>
+            <div class="slots-note">正在確認可預約時段…</div>
           </div>
           <div class="ferr" id="slotErr">請選擇預約時段</div>
         </div>
       </div>
 
       <div class="form-sec">
-        <div class="sec-label">其他備註</div>
-        <textarea id="fnotes" placeholder="樂器現況、特殊需求、或其他問題…"></textarea>
+        <div class="sec-label">其他備註（選填）</div>
+        <textarea id="fnotes" aria-label="其他備註" placeholder="樂器現況、特殊需求、或其他問題…"></textarea>
       </div>
 
       <div class="fg" id="fg-consent" style="margin-bottom:20px;">
-        <label style="display:flex;align-items:flex-start;gap:9px;cursor:pointer;color:var(--ink);font-size:0.78rem;line-height:1.65;">
-          <input type="checkbox" id="fconsent" style="width:auto;margin-top:3px;flex-shrink:0;">
+        <label class="consent">
+          <input type="checkbox" id="fconsent">
           我已閱讀並同意依個人資料保護法提供個人資料，供陸比音樂用於預約確認及相關服務通知。
         </label>
         <div class="ferr">請勾選同意</div>
@@ -844,84 +841,82 @@ function onQtyChange() {
     if(qty>=2){inp.type='checkbox';inp.removeAttribute('name');}
     else{inp.type='radio';inp.setAttribute('name','bookSlot');}
   });
-  if(qty===1){
-    let found=false;
-    document.querySelectorAll('#dateSlotsContainer input[type=radio]').forEach(inp=>{
-      if(inp.checked&&!found)found=true; else inp.checked=false;
-    });
-  }
+  if(qty===1)pickedInputs().slice(1).forEach(inp=>{inp.checked=false;});
+  showPicked();
 }
 
+// 日期、預約都讀到後才開放選擇；重新整理狀態時保留顧客已選的時段。
+let frontDates = null, frontKeys = null, frontFailed = false, frontActive = '', frontNote = '';
+function taipeiNow() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Taipei', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23' }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}` };
+}
 async function renderFrontDates() {
+  frontFailed = false;
+  drawFrontSlots();
+  const bookings = fetchBookingKeys().then(keys => { frontKeys = new Set(keys); }, () => { if (!frontKeys) frontFailed = true; });
+  const applyDates = async refresh => {
+    const sheetsData = await loadDates(refresh ? { onRemoteUpdate: () => applyDates(false) } : { refreshRemote: false });
+    const saturdays = getNext4Saturdays(), today = taipeiNow().date;
+    const saved = new Map(sheetsData.map(d => [d.date, d.closedSlots || []]));
+    frontDates = [
+      ...saturdays.map(date => ({ date, slots: SAT_SLOTS, closedSlots: saved.get(date) || [] })),
+      ...sheetsData.filter(d => new Date(d.date+'T12:00:00').getDay() !== 6 && d.date >= today && d.active !== false)
+        .map(d => ({ date: d.date, slots: d.slots || SAT_SLOTS, closedSlots: d.closedSlots || [] }))
+    ].sort((a,b) => a.date.localeCompare(b.date));
+    drawFrontSlots();
+  };
+  await Promise.all([applyDates(true), bookings]);
+  drawFrontSlots();
+}
+
+function pickedInputs() { return [...document.querySelectorAll('#dateSlotsContainer input[data-date]:checked')]; }
+
+function drawFrontSlots() {
   const c = document.getElementById('dateSlotsContainer');
-  const satDates = getNext4Saturdays();
-  const today = new Date().toISOString().split('T')[0];
-
-  // 新裝置尚無快取時，先畫出日期與時段骨架，避免只看到空白載入訊息。
-  if (!normalizeDates(getCached()).length) renderFrontLoadingSlots(satDates, c);
-
-  // 讀取設定（快取優先，極快）
-  const sheetsData = await loadDates();
-  const closedMap = {};
-  sheetsData.forEach(d => { if (d.closedSlots) closedMap[d.date] = d.closedSlots; });
-
-  // 特殊日期（非週六、未過期、開放中）
-  const specialDates = sheetsData
-    .filter(d => new Date(d.date+'T12:00:00').getDay() !== 6 && d.date >= today && d.active !== false)
-    .map(d => ({ date: d.date, slots: d.slots || SAT_SLOTS, closedSlots: d.closedSlots || [] }));
-
-  // 合併並排序
-  const allDates = [
-    ...satDates.map(ds => ({ date: ds, slots: SAT_SLOTS, closedSlots: closedMap[ds] || [] })),
-    ...specialDates
-  ].sort((a,b) => a.date.localeCompare(b.date));
-
-  const qty = parseInt(document.getElementById('fqty').value) || 1;
-  const inputType = qty >= 2 ? 'checkbox' : 'radio';
-  let bookedKeys = new Set(loadBookings().map(b=>b.date+'|'+b.time));
-
-  // 立即顯示
-  _renderFrontSlots(allDates, c, bookedKeys, inputType);
-
-  // 背景更新已約
-  fetchBookingKeys().then(keys=>{
-    let hasNew=false;
-    keys.forEach(k=>{ if(!bookedKeys.has(k)){bookedKeys.add(k);hasNew=true;} });
-    if(hasNew) _renderFrontSlots(allDates, c, bookedKeys, inputType);
-  }).catch(()=>{});
-}
-
-function renderFrontLoadingSlots(satDates, c) {
-  c.innerHTML = satDates.map(ds => `<div class="date-block loading">
-    <div class="date-block-hd">預約 ${fmtDate(ds)}　<span style="font-size:0.72rem;color:var(--muted);font-weight:300;">（正在確認）</span></div>
-    <div class="time-slots">${SAT_SLOTS.map(t => `<div class="tsi">
-      <input type="radio" disabled>
-      <label>${t}</label>
-    </div>`).join('')}</div>
-  </div>`).join('') + '<div class="slots-loading-note">正在確認最新可預約狀態，請稍候</div>';
-}
-
-function _renderFrontSlots(allDates, c, bookedKeys, inputType) {
-  if (!allDates.length) {
-    c.innerHTML='<div style="padding:22px;text-align:center;color:var(--muted);font-size:0.82rem;">目前尚無開放預約日期，請稍後再查看或 Line：@gay6872z</div>';
+  if (frontFailed) {
+    c.innerHTML = '<div class="slots-note warn">暫時無法確認可預約時段。<button type="button" onclick="renderFrontDates()">重新讀取</button>或 <a href="https://line.me/R/ti/p/@gay6872z" target="_blank" rel="noopener">Line 聯絡我們</a></div>';
     return;
   }
-  c.innerHTML = allDates.map((d, di) => {
-    const closedSlots = new Set(d.closedSlots || []);
-    return `<div class="date-block">
-      <div class="date-block-hd">預約 ${fmtDate(d.date)}　<span style="font-size:0.72rem;color:var(--muted);font-weight:300;">（一個時段以一件為主）</span></div>
-      <div class="time-slots">${d.slots.map((t, ti) => {
-        const isBooked = bookedKeys.has(d.date+'|'+t);
-        const isClosed = closedSlots.has(t);
-        const disabled = isBooked || isClosed;
-        const cls = isBooked ? 'booked' : isClosed ? 'closed' : '';
-        return `<div class="tsi${cls?' '+cls:''}">
-          <input type="${inputType}" ${inputType==='radio'?'name="bookSlot"':''} id="sl_${di}_${ti}" value="${d.date}|${t}" data-label="${fmtDate(d.date)} ${t}" data-date="${d.date}" data-time="${t}"${disabled?' disabled':''}>
-          <label for="sl_${di}_${ti}">${t}</label>
-        </div>`;
-      }).join('')}</div>
-    </div>`;
-  }).join('');
+  if (!frontDates) return;
+  const picked = new Set(pickedInputs().map(i => i.value)), now = taipeiNow();
+  const multi = (parseInt(document.getElementById('fqty').value) || 1) >= 2;
+  const days = frontDates.map(d => ({ ...d, slots: d.slots.map(t => ({ t, key: d.date+'|'+t,
+    off: !frontKeys ? '確認中' : frontKeys.has(d.date+'|'+t) ? '已約滿' : d.closedSlots.includes(t) ? '未開放' : d.date < now.date || d.date === now.date && t <= now.time ? '已過' : '' })) }));
+  const open = d => d.slots.filter(x => !x.off).length;
+  if (frontKeys) {
+    const lost = days.flatMap(d => d.slots).filter(x => x.off && picked.has(x.key));
+    if (lost.length) frontNote = '您選的 ' + lost.map(x => fmtDate(x.key.split('|')[0]) + ' ' + x.t).join('、') + ' 剛被預約或關閉，請改選其他時段。';
+  }
+  if (!days.some(d => d.date === frontActive) || frontKeys && !drawFrontSlots.touched && !open(days.find(d => d.date === frontActive))) frontActive = (days.find(open) || days[0]).date;
+  c.innerHTML = `<div class="date-tabs" role="group" aria-label="選擇日期">${days.map(d => `<button type="button" class="date-tab${frontKeys && !open(d) ? ' full' : ''}" data-day="${d.date}" aria-pressed="${d.date === frontActive}">${fmtDate(d.date)}<span>${!frontKeys ? '確認中' : open(d) ? '可選 ' + open(d) + ' 個' : '無空檔'}</span></button>`).join('')}</div>` +
+    days.map((d, di) => `<div class="date-block" data-panel="${d.date}"${d.date === frontActive ? '' : ' hidden'}><div class="date-block-hd">${fmtDate(d.date)} 的時段</div><div class="time-slots">${d.slots.map((x, ti) => `<div class="tsi${x.off ? ' off' : ''}"><input type="${multi ? 'checkbox' : 'radio'}"${multi ? '' : ' name="bookSlot"'} id="sl_${di}_${ti}" value="${x.key}" data-label="${fmtDate(d.date)} ${x.t}" data-date="${d.date}" data-time="${x.t}"${x.off ? ' disabled' : picked.has(x.key) ? ' checked' : ''}><label for="sl_${di}_${ti}">${x.t}${x.off ? '<span>' + x.off + '</span>' : ''}</label></div>`).join('')}</div></div>`).join('') +
+    `<div class="slots-note warn" role="alert"${frontNote ? '' : ' hidden'}>${frontNote}</div><div class="picked" role="status" hidden></div>`;
+  showPicked();
+}
+
+function showPicked() {
+  const el = document.querySelector('#dateSlotsContainer .picked'), list = pickedInputs();
+  if (!el) return;
+  el.hidden = !list.length;
+  el.innerHTML = '已選：<b>' + list.map(i => i.dataset.label).join('、') + '</b>';
+}
+
+document.getElementById('dateSlotsContainer').addEventListener('click', e => {
+  const tab = e.target.closest('.date-tab'); if (!tab) return;
+  drawFrontSlots.touched = true; frontActive = tab.dataset.day;
+  document.querySelectorAll('.date-tab').forEach(b => b.setAttribute('aria-pressed', b === tab));
+  document.querySelectorAll('.date-block').forEach(b => { b.hidden = b.dataset.panel !== frontActive; });
+});
+document.getElementById('dateSlotsContainer').addEventListener('change', () => {
+  frontNote = ''; document.querySelector('#dateSlotsContainer .warn').hidden = true;
+  document.getElementById('slotErr').style.display = 'none'; showPicked();
+});
+
+// 填表期間每分鐘、以及切回頁面時更新約滿狀態；送出後停止
+function refreshFront() {
+  if (document.hidden || !frontKeys || document.getElementById('bookingForm').style.display === 'none' || document.getElementById('submitBtn').disabled) return;
+  fetchBookingKeys().then(keys => { if (document.getElementById('submitBtn').disabled) return; frontKeys = new Set(keys); drawFrontSlots(); }).catch(() => {});
 }
 
 // ============================================================
@@ -958,7 +953,7 @@ document.getElementById('bookingForm').addEventListener('submit', async function
     slotErr.textContent=`送修 ${qty} 把請選 ${qty} 個時段（已選 ${selectedSlots.length} 個）`;
     slotErr.style.display='block';ok=false;
   } else {slotErr.style.display='none';slotErr.textContent='請選擇預約時段';}
-  if(!ok)return;
+  if(!ok){(document.querySelector('.fg.has-error')||document.getElementById('fg-slot')).scrollIntoView({block:'center',behavior:'smooth'});return;}
 
   const btn=document.getElementById('submitBtn');
   btn.disabled=true; btn.innerHTML='<span class="spinner"></span>送出中…';
@@ -1007,13 +1002,17 @@ document.getElementById('bookingForm').addEventListener('submit', async function
     預約時段：<strong>${slotLabels}</strong><br>
     送修件數：<strong>${qty} 把</strong><br><br>
     ${sent?`確認信已寄至 <strong>${email}</strong><br>`:''}
-    如有疑問請 <a href="https://line.me/R/ti/p/@gay6872z" target="_blank" style="color:var(--gold);">Line：@gay6872z</a>`;
+    如有疑問請 <a href="https://line.me/R/ti/p/@gay6872z" target="_blank">Line：@gay6872z</a>`;
 });
 
 // 初始化：獨立 /admin/ 網址直接進入後台登入；一般網址維持顧客預約頁。
 const isStandaloneAdmin = /\/admin(?:\/guitar-care)?\/?$/.test(window.location.pathname);
 if (isStandaloneAdmin) goAdmin();
-else renderFrontDates();
+else {
+  renderFrontDates();
+  setInterval(refreshFront, 60000);
+  document.addEventListener('visibilitychange', refreshFront);
+}
 
 </script>
 </body>
