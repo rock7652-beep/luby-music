@@ -12,6 +12,10 @@
 window.__lubyDatesPrefetch = fetch('/api/guitar-dates')
   .then(function(response) { return response.ok ? response.json() : null; })
   .catch(function() { return null; });
+// 預約狀態也同時先讀，不等日期與登入檢查。
+window.__lubyBookingsPrefetch = fetch('https://script.google.com/macros/s/AKfycbwRicgFrAKQIdnxeAi6knZWRBWkOEflf0RHS16eCxbS0-Ca-loDwvRPtxowqGgW3ybyJA/exec?action=getBookings&_=' + Date.now())
+  .then(function(response) { return response.ok ? response.json() : null; })
+  .catch(function() { return null; });
 </script>
 <style>
 :root {
@@ -245,7 +249,7 @@ footer{text-align:center;margin-top:34px;font-size:.7rem;color:var(--muted);lett
 <div id="adminPage" class="page">
 <header class="bar" data-page="guitar-care"><div class="bar-actions"><a href="/guitar-care/">看預約頁</a><button onclick="logoutAdmin()">登出</button></div></header>
 <div class="aw page-main">
-  <div class="page-head"><h1>吉他保養預約</h1></div>
+  <div class="page-head"><h1>吉他保養預約</h1><p id="bookingState" role="status">正在確認預約…</p></div>
 
   <div class="acard advanced-card collapsed">
     <div class="acard-title" role="button" tabindex="0" onclick="toggleAdvancedCard(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleAdvancedCard(this)}">進階設定：通知與資料連線</div>
@@ -532,7 +536,7 @@ async function logoutAdmin() {
 
 document.addEventListener('visibilitychange', function() {
   if (!document.hidden && document.body.classList.contains('admin-view') && !document.getElementById('loginOverlay').classList.contains('show')) {
-    checkAdminSession();
+    checkAdminSession(); // 會一併重新讀取預約
   }
 });
 
@@ -548,6 +552,49 @@ function fmtDate(ds) {
 // ============================================================
 // 後台
 // ============================================================
+// 已預約時段：以試算表為準。bookingsReady 為 false 時不可把時段標成「可預約」。
+let bookingsReady = false, bookingsFailed = false, bookingsLoading = null, bookingsVersion = 0;
+let adminBookedKeys = new Set((() => { try { return JSON.parse(localStorage.getItem('luby_booked_keys')) || []; } catch { return []; } })());
+
+async function fetchBookingKeys() {
+  const prefetched = getUrl() === SHEETS_URL ? window.__lubyBookingsPrefetch : null;
+  window.__lubyBookingsPrefetch = null;
+  let json = prefetched && await prefetched;
+  if (!json || !Array.isArray(json.bookings)) json = await (await fetch(getUrl() + '?action=getBookings&_=' + Date.now(), { signal: AbortSignal.timeout(15000) })).json();
+  if (!Array.isArray(json.bookings)) throw new Error('預約資料格式不正確');
+  return json.bookings;
+}
+
+// fresh：取消預約後必須重新讀，不沿用進行中的舊請求
+function refreshBookings(fresh = false) {
+  if (bookingsLoading && !fresh) return bookingsLoading;
+  const version = ++bookingsVersion;
+  const task = fetchBookingKeys().then(keys => {
+    if (version !== bookingsVersion) return;
+    const changed = !bookingsReady || keys.length !== adminBookedKeys.size || keys.some(k => !adminBookedKeys.has(k));
+    adminBookedKeys = new Set(keys); bookingsReady = true; bookingsFailed = false;
+    localStorage.setItem('luby_booked_keys', JSON.stringify(keys));
+    showBookingState();
+    if (changed) return renderAdminDates(false);
+  }).catch(() => { if (version === bookingsVersion) { bookingsFailed = true; showBookingState(); } })
+    .finally(() => { if (bookingsLoading === task) bookingsLoading = null; });
+  return bookingsLoading = task;
+}
+
+function showBookingState() {
+  const el = document.getElementById('bookingState');
+  el.classList.toggle('failed', bookingsFailed);
+  el.innerHTML = bookingsFailed
+    ? '預約狀態讀取失敗，畫面可能不是最新。<button class="text-button" onclick="refreshBookings(true)">重新讀取</button>'
+    : bookingsReady ? '更新於 ' + new Date().toLocaleTimeString('zh-TW', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hour12: false }) : '正在確認預約…';
+}
+
+// 後台開著時每 20 秒更新；切到其他 App 時暫停，回來立即更新
+setInterval(() => { if (bookingsReady || bookingsFailed) pollBookings(); }, 20000);
+function pollBookings() {
+  if (!document.hidden && document.body.classList.contains('admin-view') && !document.getElementById('loginOverlay').classList.contains('show')) refreshBookings();
+}
+
 async function renderAdmin() {
   const cfg = loadCfg();
   document.getElementById('cfgPK').value = cfg.pubKey || 'RaamsiaDHLjtIj7bK';
@@ -562,6 +609,8 @@ async function renderAdmin() {
   document.getElementById('newSlotCbs').innerHTML = SLOTS.map(t =>
     `<div class="slcb"><input type="checkbox" id="ns_${t.replace(':','')}" value="${t}" checked><label for="ns_${t.replace(':','')}"> ${t}</label></div>`
   ).join('');
+  showBookingState();
+  refreshBookings();
   await renderAdminDates();
 }
 
@@ -587,30 +636,14 @@ async function renderAdminDates(refreshRemote = true) {
     return dow !== 6 && d.date >= today;
   });
 
-  // 讀取已預約（本機 + 背景更新遠端）
-  let bookedKeys = new Set(loadBookings().map(b=>b.date+'|'+b.time));
-
-  // 立即渲染
-  _renderSaturdays(satDates, closedMap, bookedKeys);
-  _renderSpecialDates(specialDates, bookedKeys);
-
-  // 背景從 Sheets 更新已約狀態
-  fetch(getUrl()+'?action=getBookings').then(r=>r.json()).then(json=>{
-    // 較早一次畫面的預約請求即使較晚回來，也不得重新畫掉最新時段狀態。
-    if (renderVersion !== adminRenderVersion) return;
-    if (!json.bookings) return;
-    let hasNew = false;
-    json.bookings.forEach(k=>{ if(!bookedKeys.has(k)){bookedKeys.add(k);hasNew=true;} });
-    if (hasNew) {
-      _renderSaturdays(satDates, closedMap, bookedKeys);
-      _renderSpecialDates(specialDates, bookedKeys);
-    }
-  }).catch(()=>{});
+  _renderSaturdays(satDates, closedMap, adminBookedKeys);
+  _renderSpecialDates(specialDates, adminBookedKeys);
 }
 
 function slotTiles(date, slots, closedSlots, bookedKeys) {
   return slots.map(s => {
     if (bookedKeys.has(date+'|'+s)) return `<div class="slot booked"><b>${s}</b><span>已有預約</span><button onclick="cancelBooking('${date}','${s}')" aria-label="取消 ${s} 的預約">取消預約</button></div>`;
+    if (!bookingsReady) return `<div class="slot checking"><b>${s}</b><span>${bookingsFailed?'未確認':'確認中'}</span></div>`;
     const closed = closedSlots.includes(s), saving = slotSyncQueue.has(date+'|'+s);
     return `<button class="slot${closed?' closed':''}" aria-pressed="${!closed}" onclick="toggleSlot('${date}','${s}')"><b>${s}</b><span>${closed?'已關閉':'可預約'}${saving?'・儲存中':''}</span></button>`;
   }).join('');
@@ -787,12 +820,14 @@ async function processSlotSyncQueue(key) {
 async function cancelBooking(dateStr, slot) {
   const key=dateStr+'|'+slot;
   if(!confirm(`確定取消「${fmtDate(dateStr)} ${slot}」的預約並釋放時段？`))return;
-  try {
-    await fetch(getUrl()+'?action=cancelBooking&key='+encodeURIComponent(key));
-  } catch(e){}
-  const bookings=loadBookings().filter(b=>!(b.date===dateStr&&b.time===slot));
-  saveBookings(bookings);
-  await renderAdminDates();
+  showAdminNotice('saving', '正在取消預約…', '', 0);
+  let sent = true;
+  try { await fetch(getUrl()+'?action=cancelBooking&key='+encodeURIComponent(key)); } catch(e) { sent = false; }
+  // 以試算表重新讀到的結果為準，確定釋放了才顯示成功
+  bookingsFailed = false;
+  await refreshBookings(true);
+  if (!sent || bookingsFailed || adminBookedKeys.has(key)) return showAdminNotice('error', '無法確認是否已取消', `${fmtDate(dateStr)} ${slot} 請重新讀取後再確認一次。`, 0);
+  saveBookings(loadBookings().filter(b=>!(b.date===dateStr&&b.time===slot)));
   showAdminNotice('success', '預約時段已釋放', `${fmtDate(dateStr)} ${slot} 現在可以重新預約。`);
 }
 
@@ -849,10 +884,9 @@ async function renderFrontDates() {
   _renderFrontSlots(allDates, c, bookedKeys, inputType);
 
   // 背景更新已約
-  fetch(getUrl()+'?action=getBookings').then(r=>r.json()).then(json=>{
-    if(!json.bookings) return;
+  fetchBookingKeys().then(keys=>{
     let hasNew=false;
-    json.bookings.forEach(k=>{ if(!bookedKeys.has(k)){bookedKeys.add(k);hasNew=true;} });
+    keys.forEach(k=>{ if(!bookedKeys.has(k)){bookedKeys.add(k);hasNew=true;} });
     if(hasNew) _renderFrontSlots(allDates, c, bookedKeys, inputType);
   }).catch(()=>{});
 }
