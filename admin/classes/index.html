@@ -25,7 +25,7 @@ h2{font-size:14px;margin:14px 0 6px;color:var(--copper)}
 <header><a href="/admin/">← 管理中心</a><strong>班級名額</strong><button type="button" id="reload">重新整理</button></header>
 <main>
 <div id="status" role="status" hidden></div>
-<p class="note">「名額」是還可以收幾位。改成 0 或按「設為額滿」後，報名頁立即不能選這個班；空白代表不限。線上報名不會自動扣名額，收到報名後請自行減 1。</p>
+<p class="note">「名額」是還能再收幾筆報名，請先扣掉已經報名的人。每收到一筆線上報名（含舊生續報）自動減 1，到 0 自動額滿；取消或未匯款請按「＋」釋出。空白代表不限，不會自動扣。</p>
 <div class="bar"><strong id="summary">讀取中…</strong><label><input type="checkbox" id="fullOnly">只看額滿</label></div>
 <div id="list"></div>
 </main>

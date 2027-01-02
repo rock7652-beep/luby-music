@@ -1,12 +1,14 @@
-import { classIsFull } from './_lib/class-seats.js';
+import { reserveSeat } from './_lib/class-seats.js';
 import { supabaseRpc } from './_lib/expense-store.js';
+
+export default createRegisterHandler(supabaseRpc);
 
 /**
  * /api/register
  * Vercel serverless function: validates registration payloads and forwards
  * them to the configured Google Apps Script Web App.
  */
-export default async function handler(req, res) {
+export function createRegisterHandler(rpc) { return async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ ok: false, error: 'Method not allowed' });
@@ -32,6 +34,7 @@ export default async function handler(req, res) {
   body.source = body.source.toLowerCase().replace(/[^a-z0-9_.\-:]/g, '').slice(0, 60) || 'direct';
 
   const courseType = body.courseType || 'group';
+  let seat = null;
   if (!['group', 'private', 'custom'].includes(courseType)) {
     return res.status(400).json({ ok: false, error: 'courseType 不正確' });
   }
@@ -48,7 +51,8 @@ export default async function handler(req, res) {
     if (!/^\d{4}$/.test(String(body.transferLast4))) {
       return res.status(400).json({ ok: false, error: '轉帳末四碼格式錯誤' });
     }
-    if (await classIsFull(supabaseRpc, body)) {
+    seat = await reserveSeat(rpc, body);
+    if (seat.full) {
       return res.status(409).json({
         ok: false, code: 'class_full',
         error: `「${body.classDay} ${body.classTime} ${body.className}」已額滿，這次報名未送出，請改選其他班別。若已匯款，請聯繫官方 LINE @gay6872z。`,
@@ -65,8 +69,15 @@ export default async function handler(req, res) {
     }
   }
 
+  // Preview 只測試流程與 Preview 名額，不寫入真正的報名名單
+  if (process.env.VERCEL_ENV === 'preview') return res.status(200).json({ ok: true, id: null, preview: true });
+
   const enriched = {
     ...body,
+    // 剩 1 或額滿時，隨現有的新報名通知信提醒店長
+    ...(seat && (seat.seats === 0 || seat.seats === 1) ? {
+      note: [body.note, seat.seats ? '【名額提醒】此班剩 1 名' : '【名額提醒】此班已額滿，已自動停止報名'].filter(Boolean).join('　'),
+    } : {}),
     token: APPS_SCRIPT_TOKEN,
     serverReceivedAt: new Date().toISOString(),
     ip: req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '',
@@ -90,6 +101,8 @@ export default async function handler(req, res) {
     // 新版也可能回傳 { ok: true }。兩種格式都接受，避免成功資料被誤報失敗。
     const accepted = json.ok === true || json.status === 'ok';
     if (!upstream.ok || !accepted) {
+      // 明確拒絕才還回名額；逾時或回應不明時可能已收到，保留名額避免超收
+      await seat?.release();
       let errMsg;
       if (json.error) {
         errMsg = json.error;
@@ -106,4 +119,4 @@ export default async function handler(req, res) {
   } catch (err) {
     return res.status(500).json({ ok: false, error: '無法連線 Apps Script：' + err.message });
   }
-}
+}; }

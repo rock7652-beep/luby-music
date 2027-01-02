@@ -2,15 +2,15 @@ import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { startServer, PASSWORD } from '../expenses/server.mjs';
-import { classIsFull } from '../../api/_lib/class-seats.js';
-import register from '../../api/register.js';
+import { reserveSeat } from '../../api/_lib/class-seats.js';
+import { createRegisterHandler } from '../../api/register.js';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const SHOTS = process.env.SHOTS;
 const KEY = '1/5|週二|21:00|曾筠藩', OTHER = '1/7|週四|19:00|張鈺君';
 const ROW = key => `.row[data-i="${globalThis.LUBY_CLASSES.findIndex(c => globalThis.LUBY_CLASS_KEY(c) === key)}"]`;
 let app, browser;
-before(async () => { app = await startServer(); browser = await chromium.launch(); });
+before(async () => { process.env.APPS_SCRIPT_URL = 'https://script.invalid/x'; app = await startServer(); browser = await chromium.launch(); });
 after(async () => { await browser?.close(); app?.stop(); });
 
 async function open(path, viewport = { width: 390, height: 844 }, login = true) {
@@ -66,7 +66,7 @@ test('後台：增額、減額、輸入、額滿、重新開放；報名頁同�
   await course.fill('#fName', '測試'); await course.fill('#fPhone', '0912345678'); await course.fill('#fLast4', '1234');
   await course.locator('#cgHasGuitarG .chip').first().click(); await course.click('#submitBtn');
   await course.locator('.cd-opt.full').first().waitFor({ state: 'attached' });
-  assert.equal(app.control.registered?.length || 0, 0); assert.equal(await course.locator('.class-card').count(), 0);
+  assert.equal(await course.locator('.class-card').count(), 0);
   assert.equal(await course.inputValue('#fName'), '測試');
   await row.locator('.toggle').click(); await state(row, '開放・不限');
   assert.equal(app.db.sql("select count(*) from class_seat_changes where scope='preview'"), '6');
@@ -104,25 +104,75 @@ test('權限與輸入：未登入不可改、格式錯誤拒絕、資料表不�
 test('名額服務中斷：沿用班表預設值，額滿班仍擋下、其他班可報名', async () => {
   const body = key => { const [classStartDate, classDay, classTime, classTeacher] = key.split('|'); return { classStartDate, classDay, classTime, classTeacher }; };
   const down = () => Promise.reject(new Error('down')), hang = () => new Promise(() => {});
-  assert.equal(await classIsFull(down, body(KEY)), true); assert.equal(await classIsFull(down, body(OTHER)), false);
-  assert.equal(await classIsFull(hang, body(OTHER), 20), false);
+  assert.equal((await reserveSeat(down, body(KEY))).full, true); assert.equal((await reserveSeat(down, body(OTHER))).full, false);
+  assert.equal((await reserveSeat(hang, body(OTHER), 20)).full, false);
   app.control.seatsDown = true;
   const page = await open('/course/', undefined, false); assert.equal(await page.locator('#fNextClass option:disabled').count(), 1);
   const admin = await open('/admin/classes/'); assert.match(await admin.textContent('#status'), /系統發生錯誤/); assert.equal(await admin.locator('.toggle:enabled').count(), 0);
   app.control.seatsDown = false; await Promise.all([page.context().close(), admin.context().close()]);
 });
 
-test('正式 register：額滿班不轉送 Apps Script，其他報名照常轉送', async () => {
-  const original = globalThis.fetch, sent = []; process.env.APPS_SCRIPT_URL = 'https://script.invalid/x';
-  delete process.env.SUPABASE_SECRET_KEY; delete process.env.SUPABASE_SERVICE_ROLE_KEY;
-  globalThis.fetch = async (url, o) => { sent.push(JSON.parse(o.body)); return new Response('{"ok":true}'); };
-  const call = body => new Promise(resolve => { const res = { setHeader() {}, status(s) { this.code = s; return this; }, json(b) { resolve({ ...b, code: this.code, reason: b.code }); } }; register({ method: 'POST', headers: {}, body }, res); });
-  const base = { courseType: 'group', name: 'A', phone: '0912345678', finalPrice: 1, transferLast4: '1234', className: '吉他入門' };
-  try {
-    const full = await call({ ...base, classId: 9, classStartDate: '1/5', classDay: '週二', classTime: '21:00', classTeacher: '曾筠藩' });
-    assert.equal(full.code, 409); assert.equal(full.reason, 'class_full'); assert.match(full.error, /已額滿/); assert.equal(sent.length, 0);
-    assert.equal((await call({ ...base, classId: 15, classStartDate: '1/7', classDay: '週四', classTime: '19:00', classTeacher: '張鈺君' })).code, 200);
-    assert.equal((await call({ courseType: 'private', name: 'A', phone: '0912345678', timeSlots: ['x'], level: 'x', hasGuitar: 'no' })).code, 200);
-    assert.equal(sent.length, 2);
-  } finally { globalThis.fetch = original; }
+// 正式環境的 register：真正的資料庫＋模擬 Apps Script
+async function production(reply, run) {
+  const original = globalThis.fetch, sent = []; process.env.VERCEL_ENV = 'production';
+  globalThis.fetch = async (url, o) => { const body = JSON.parse(o.body); sent.push(body); return reply(body); };
+  const handler = createRegisterHandler(app.db.rpc);
+  const call = body => new Promise(resolve => { const res = { setHeader() {}, status(s) { this.code = s; return this; }, json(b) { resolve({ ...b, code: this.code, reason: b.code }); } }; handler({ method: 'POST', headers: {}, body }, res); });
+  app.db.sql('truncate class_seats, class_seat_changes, class_seat_holds');
+  try { await run(call, sent); } finally { globalThis.fetch = original; process.env.VERCEL_ENV = 'preview'; }
+}
+const ok = () => new Response('{"ok":true}');
+const person = (key, phone, name = 'A', extra = {}) => { const [classStartDate, classDay, classTime, classTeacher] = key.split('|'); return { courseType: 'group', name, phone, finalPrice: 1, transferLast4: '1234', className: '吉他入門', classId: 1, classStartDate, classDay, classTime, classTeacher, ...extra }; };
+const setSeats = n => app.db.sql(`insert into class_seats(scope,class_key,label,seats) values ('production','${OTHER}','x',${n}) on conflict (scope,class_key) do update set seats=excluded.seats`);
+const seats = () => app.db.sql(`select coalesce(seats::text,'null') from class_seats where scope='production' and class_key='${OTHER}'`);
+
+test('自動扣名額：剩 1 與額滿隨信提醒，額滿後擋下且不轉送', () => production(ok, async (call, sent) => {
+  setSeats(3);
+  for (const phone of ['0911111111', '0922222222', '0933333333']) assert.equal((await call(person(OTHER, phone, 'A', { note: '原備註' }))).code, 200);
+  assert.deepEqual(sent.map(b => b.note), ['原備註', '原備註　【名額提醒】此班剩 1 名', '原備註　【名額提醒】此班已額滿，已自動停止報名']);
+  const full = await call(person(OTHER, '0944444444')); assert.equal(full.code, 409); assert.equal(full.reason, 'class_full'); assert.match(full.error, /已額滿/);
+  assert.equal(sent.length, 3); assert.equal(seats(), '0');
+  assert.equal((await call(person(KEY, '0911111111'))).code, 409); assert.equal(sent.length, 3);
+}));
+
+test('同時搶最後一名只有一人成功；同一人重送不重複扣；同電話不同姓名分別計算', () => production(ok, async (call, sent) => {
+  setSeats(1);
+  const codes = (await Promise.all(Array.from({ length: 8 }, (_, i) => call(person(OTHER, '091000000' + i))))).map(r => r.code).sort();
+  assert.deepEqual(codes, [200, 409, 409, 409, 409, 409, 409, 409]); assert.equal(sent.length, 1);
+  setSeats(5);
+  await call(person(OTHER, '0955555555', '王 小明')); await call(person(OTHER, '0955555555', '王小明')); assert.equal(seats(), '4');
+  await call(person(OTHER, '0955555555', '王小美')); assert.equal(seats(), '3');
+}));
+
+test('明確失敗還回名額；結果不明保留；重送失敗不多還', async () => {
+  let mode = 'reject';
+  await production(() => { if (mode === 'reject') return new Response('{"ok":false,"error":"x"}'); if (mode === 'down') throw new Error('net'); return ok(); }, async call => {
+    setSeats(2); const a = person(OTHER, '0966666666');
+    assert.equal((await call(a)).code, 400); assert.equal(seats(), '2');
+    mode = 'down'; assert.equal((await call(a)).code, 500); assert.equal(seats(), '1');
+    mode = 'reject'; assert.equal((await call(a)).code, 400); assert.equal(seats(), '1');
+    mode = 'ok'; assert.equal((await call(a)).code, 200); assert.equal(seats(), '1');
+  });
+});
+
+test('不限名額的班、個人班與自組班：照常轉送、不建立名額資料', () => production(ok, async (call, sent) => {
+  assert.equal((await call(person(OTHER, '0977777777'))).code, 200);
+  assert.equal((await call({ courseType: 'private', name: 'A', phone: '0912345678', timeSlots: ['x'], level: 'x', hasGuitar: 'no' })).code, 200);
+  assert.equal(sent.length, 2); assert.equal(sent[0].note, undefined);
+  assert.equal(app.db.sql('select count(*) from class_seats'), '0'); assert.equal(app.db.sql('select count(*) from class_seat_holds'), '0');
+}));
+
+test('Preview 整套流程：報名成功自動減 1、後台看得到，且不轉送真正名單', async () => {
+  app.db.sql('truncate class_seats, class_seat_changes, class_seat_holds');
+  const admin = await open('/admin/classes/'), row = admin.locator(ROW(KEY));
+  await row.getByLabel('加一個名額').click(); await row.locator('.state', { hasText: '剩 1 名' }).waitFor();
+  const course = await open('/course/', undefined, false);
+  await course.locator('.cd-trigger:visible').click(); await course.locator('.cd-opt[data-value="9"]:visible').click();
+  await course.fill('#fName', '測試'); await course.fill('#fPhone', '0912345678'); await course.fill('#fLast4', '1234');
+  await course.locator('#cgHasGuitarG .chip').first().click(); await course.click('#submitBtn');
+  await course.locator('#page-success.active').waitFor();
+  const old = admin.waitForEvent('dialog').then(async d => { const text = d.message(); await d.accept(); return text; });
+  row.getByLabel('加一個名額').click(); assert.match(await old, /新報名/); await row.locator('.state', { hasText: '已額滿' }).waitFor();
+  assert.equal(app.db.sql("select string_agg(source, ',' order by id) from class_seat_changes"), 'admin,registration');
+  await Promise.all([admin.context().close(), course.context().close()]);
 });
