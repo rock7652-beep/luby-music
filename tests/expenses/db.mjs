@@ -5,7 +5,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 const BIN = process.env.PG_BIN || ['/usr/lib/postgresql/16/bin', '/usr/lib/postgresql/17/bin'].find(existsSync);
-const MIGRATION = new URL('../../supabase/migrations/20261228090000_company_expenses.sql', import.meta.url).pathname;
+const MIGRATIONS = ['20261228090000_company_expenses.sql', '20270102090000_class_seats.sql']
+  .map(name => new URL('../../supabase/migrations/' + name, import.meta.url).pathname);
 
 export function startDb() {
   const dir = mkdtempSync(path.join(tmpdir(), 'luby-expense-pg-'));
@@ -24,7 +25,7 @@ export function startDb() {
     grant usage on schema public to anon, authenticated, service_role;
     alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
     alter default privileges in schema public grant all on functions to anon, authenticated, service_role;`);
-  const migrate = () => execFileSync('psql', [...args, '-f', MIGRATION], { env, stdio: 'pipe' });
+  const migrate = () => execFileSync('psql', [...args, ...MIGRATIONS.flatMap(file => ['-f', file])], { env, stdio: 'pipe' });
   migrate();
   const lit = v => v === null ? 'null' : typeof v === 'number' ? String(v) : `'${(typeof v === 'object' ? JSON.stringify(v) : String(v)).replaceAll("'", "''")}'`;
   const rpc = (name, params) => new Promise((resolve, reject) => {

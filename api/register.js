@@ -1,3 +1,6 @@
+import { classIsFull } from './_lib/class-seats.js';
+import { supabaseRpc } from './_lib/expense-store.js';
+
 /**
  * /api/register
  * Vercel serverless function: validates registration payloads and forwards
@@ -44,6 +47,12 @@ export default async function handler(req, res) {
     }
     if (!/^\d{4}$/.test(String(body.transferLast4))) {
       return res.status(400).json({ ok: false, error: '轉帳末四碼格式錯誤' });
+    }
+    if (await classIsFull(supabaseRpc, body)) {
+      return res.status(409).json({
+        ok: false, code: 'class_full',
+        error: `「${body.classDay} ${body.classTime} ${body.className}」已額滿，這次報名未送出，請改選其他班別。若已匯款，請聯繫官方 LINE @gay6872z。`,
+      });
     }
   } else {
     if (!Array.isArray(body.timeSlots) || body.timeSlots.length === 0) {

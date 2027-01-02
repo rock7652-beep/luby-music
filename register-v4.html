@@ -164,6 +164,9 @@ a{text-decoration:none;color:inherit;}
 }
 .cd-opt:hover{background:#F5F1E7;}
 .cd-opt.selected{background:#EBE2D0;font-weight:500;}
+.cd-opt.full{cursor:not-allowed;background:none;color:#8A847B;}
+.cd-opt.full .cd-time,.cd-opt.full .cd-tea{color:#8A847B;font-weight:400;}
+.cd-full{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:4px;background:#F3DEDA;color:#9A3324;font-size:0.74rem;font-weight:500;white-space:nowrap;}
 .cd-opt + .cd-day{margin-top:8px;}
 .cd-opt .cd-time{color:#5A4F3F;font-weight:600;font-variant-numeric:tabular-nums;min-width:48px;}
 .cd-opt .cd-name{flex:1;}
@@ -509,50 +512,12 @@ html{scroll-behavior:smooth;}
 
 </div>
 
+<script src="/assets/class-schedule.js"></script>
 <script>
-/* =========================================================
- * classData：暫存於前端，與 index.html 主系統同步維護。
- * 若要替換來源，可改為 fetch('/api/classes') 或 inline。
- * ========================================================= */
-const nextClassData=[
-{"id":1,"name":"吉他初級","level":"初級","day":"週一","time":"19:00","startDate":"1/4","endDate":"2/22","teacher":"張鈺君","lessons":7,"price":3150},
-{"id":2,"name":"吉他中級 #2","level":"中級","day":"週一","time":"20:00","startDate":"1/4","endDate":"2/22","teacher":"張鈺君","lessons":7,"price":3850},
-{"id":3,"name":"進階彈唱 #6","level":"進階彈唱","day":"週一","time":"21:00","startDate":"1/4","endDate":"2/22","teacher":"張鈺君","lessons":7,"price":4200},
-{"id":4,"name":"吉他初級","level":"初級","day":"週二","time":"18:00","startDate":"1/5","endDate":"2/23","teacher":"張鈺君","lessons":7,"price":3150},
-{"id":5,"name":"進階彈唱 #5","level":"進階彈唱","day":"週二","time":"19:00","startDate":"1/5","endDate":"2/23","teacher":"詹俊皓","lessons":7,"price":4200},
-{"id":6,"name":"進階彈唱 #6","level":"進階彈唱","day":"週二","time":"19:00","startDate":"1/5","endDate":"2/23","teacher":"吳興儒","lessons":7,"price":4200},
-{"id":7,"name":"樂理編曲 #5","level":"樂理編曲","day":"週二","time":"19:00","startDate":"1/5","endDate":"2/23","teacher":"張鈺君","lessons":7,"price":4550},
-{"id":8,"name":"進階彈唱 #5","level":"進階彈唱","day":"週二","time":"20:00","startDate":"1/5","endDate":"2/23","teacher":"張鈺君","lessons":7,"price":4200},
-{"id":9,"name":"吉他入門","level":"入門","day":"週二","time":"21:00","startDate":"1/5","endDate":"2/23","teacher":"曾筠藩","lessons":7,"price":3150},
-{"id":10,"name":"吉他中級 #2","level":"中級","day":"週三","time":"18:00","startDate":"1/6","endDate":"2/24","teacher":"張鈺君","lessons":7,"price":3850},
-{"id":11,"name":"吉他中級 #1","level":"中級","day":"週三","time":"19:00","startDate":"1/6","endDate":"2/24","teacher":"張鈺君","lessons":7,"price":3850},
-{"id":12,"name":"進階彈唱 #4","level":"進階彈唱","day":"週三","time":"20:00","startDate":"1/6","endDate":"2/24","teacher":"張鈺君","lessons":7,"price":4200},
-{"id":13,"name":"樂理編曲 #8","level":"樂理編曲","day":"週三","time":"20:00","startDate":"1/6","endDate":"2/24","teacher":"吳興儒","lessons":7,"price":4550},
-{"id":14,"name":"吉他中級 #3","level":"中級","day":"週三","time":"21:00","startDate":"1/6","endDate":"2/24","teacher":"張鈺君","lessons":7,"price":3850},
-{"id":15,"name":"吉他入門","level":"入門","day":"週四","time":"19:00","startDate":"1/7","endDate":"2/25","teacher":"張鈺君","lessons":7,"price":3150},
-{"id":16,"name":"吉他中級 #1","level":"中級","day":"週四","time":"19:00","startDate":"1/7","endDate":"2/25","teacher":"詹俊皓","lessons":7,"price":3850},
-{"id":17,"name":"樂理編曲 #5","level":"樂理編曲","day":"週四","time":"19:00","startDate":"1/7","endDate":"2/25","teacher":"吳興儒","lessons":7,"price":4550},
-{"id":18,"name":"吉他初級","level":"初級","day":"週四","time":"20:00","startDate":"1/7","endDate":"2/25","teacher":"吳興儒","lessons":7,"price":3150},
-{"id":19,"name":"進階彈唱 #4","level":"進階彈唱","day":"週四","time":"20:00","startDate":"1/7","endDate":"2/25","teacher":"張鈺君","lessons":7,"price":4200},
-{"id":20,"name":"進階彈唱 #6","level":"進階彈唱","day":"週四","time":"20:00","startDate":"1/7","endDate":"2/25","teacher":"詹俊皓","lessons":7,"price":4200},
-{"id":21,"name":"吉他中級 #2","level":"中級","day":"週五","time":"19:00","startDate":"1/8","endDate":"2/26","teacher":"吳興儒","lessons":7,"price":3850},
-{"id":22,"name":"進階彈唱 #1","level":"進階彈唱","day":"週五","time":"19:00","startDate":"1/8","endDate":"2/26","teacher":"張鈺君","lessons":7,"price":4200},
-{"id":23,"name":"樂理編曲 #7","level":"樂理編曲","day":"週五","time":"20:00","startDate":"1/8","endDate":"2/26","teacher":"張鈺君","lessons":7,"price":4550},
-{"id":24,"name":"樂理編曲 #5","level":"樂理編曲","day":"週六","time":"10:00","startDate":"1/9","endDate":"2/27","teacher":"張鈺君","lessons":7,"price":4550},
-{"id":25,"name":"樂理編曲 #5","level":"樂理編曲","day":"週六","time":"11:00","startDate":"1/9","endDate":"2/27","teacher":"張鈺君","lessons":7,"price":4550},
-{"id":26,"name":"吉他中級 #4","level":"中級","day":"週六","time":"12:00","startDate":"1/9","endDate":"2/27","teacher":"張鈺君","lessons":7,"price":3850},
-{"id":27,"name":"樂理編曲 #1","level":"樂理編曲","day":"週六","time":"12:00","startDate":"1/9","endDate":"2/27","teacher":"吳興儒","lessons":7,"price":4550},
-{"id":28,"name":"進階彈唱 #1","level":"進階彈唱","day":"週六","time":"13:00","startDate":"1/9","endDate":"2/27","teacher":"張鈺君","lessons":7,"price":4200},
-{"id":29,"name":"進階彈唱 #3","level":"進階彈唱","day":"週六","time":"13:00","startDate":"1/9","endDate":"2/27","teacher":"吳興儒","lessons":7,"price":4200},
-{"id":30,"name":"吉他中級 #2","level":"中級","day":"週六","time":"14:00","startDate":"1/9","endDate":"2/27","teacher":"曾筠藩","lessons":7,"price":3850},
-{"id":31,"name":"吉他入門","level":"入門","day":"週六","time":"15:00","startDate":"1/9","endDate":"2/27","teacher":"曾筠藩","lessons":7,"price":3150},
-{"id":32,"name":"吉他初級","level":"初級","day":"週六","time":"15:00","startDate":"1/9","endDate":"2/27","teacher":"張鈺君","lessons":7,"price":3150},
-{"id":33,"name":"吉他中級 #1","level":"中級","day":"週六","time":"16:00","startDate":"1/9","endDate":"2/27","teacher":"曾筠藩","lessons":7,"price":3850},
-{"id":34,"name":"吉他中級 #2","level":"中級","day":"週六","time":"16:00","startDate":"1/9","endDate":"2/27","teacher":"張鈺君","lessons":7,"price":3850},
-{"id":35,"name":"吉他中級 #3","level":"中級","day":"週六","time":"17:00","startDate":"1/9","endDate":"2/27","teacher":"曾筠藩","lessons":7,"price":3850},
-{"id":36,"name":"寒期A（每天 2 堂）","level":"寒期班","type":"winter","day":"週二、週四","time":"15:00","startDate":"1/21","endDate":"2/2","teacher":"張鈺君","lessons":8,"price":3600},
-{"id":37,"name":"寒期B（每天 2 堂）","level":"寒期班","type":"winter","day":"週三、週五","time":"14:00","startDate":"1/22","endDate":"2/3","teacher":"吳興儒","lessons":8,"price":3600}
-];
+/* 班表在 /assets/class-schedule.js，名額由後台「班級名額」控制 */
+const nextClassData=globalThis.LUBY_CLASSES;
+const classSeats=c=>c.liveSeats===undefined?(c.seats??null):c.liveSeats; // null＝不限，0＝額滿
+const isFull=c=>classSeats(c)===0;
 
 /* =========================================================
  * State
@@ -596,7 +561,9 @@ function renderQuiz(){
     else if(qScore<=5)tl='初級';
     else if(qScore<=7)tl='中級';
     else tl='進階彈唱';
-    const rec=nextClassData.find(c=>c.level===tl)||nextClassData[0];
+    const open=nextClassData.filter(c=>!isFull(c));
+    const rec=open.find(c=>c.level===tl)||open[0];
+    if(!rec){area.textContent='本期班級皆已額滿，歡迎透過官方 LINE @gay6872z 洽詢候補。';return;}
     area.innerHTML='<div class="quiz-progress">'+quizData.map(()=>'<div class="qp-bar done"></div>').join('')+'</div>'+
       '<div style="text-align:center;padding:20px 0 24px;">'+
         '<div style="font-size:0.7rem;letter-spacing:0.2em;color:var(--gray-light);margin-bottom:10px;">推薦給你</div>'+
@@ -705,7 +672,7 @@ function switchPickMode(p){
 function onClassPick(id){
   if(!id){selectedClass=null;renderSelectedClass();return;}
   const c=nextClassData.find(x=>String(x.id)===String(id));
-  if(!c){selectedClass=null;renderSelectedClass();return;}
+  if(!c||isFull(c)){selectedClass=null;renderSelectedClass();return;}
   selectedClass=c;
   renderSelectedClass();
 }
@@ -731,6 +698,7 @@ function renderSelectedClass(){
     '<div class="cc-meta">'+
       c.day+' '+c.time+' ・ '+c.teacher+' 老師<br>'+
       c.startDate+' ~ '+c.endDate+' ・ 共 '+c.lessons+' 堂'+
+      (classSeats(c)===null?'':'<br>剩餘 '+classSeats(c)+' 名')+
     '</div>'+
     '<div class="cc-price">'+
       '<span class="cc-price-label">學費</span>'+
@@ -769,6 +737,7 @@ function initDropdowns(){
         o.value=c.id;
         o.textContent=dateRange(c)+dayHint(c.day)+' '+c.name+' '+c.time+'（'+c.teacher+'）';
         o.dataset.date=dateRange(c);o.dataset.dayHint=dayHint(c.day);o.dataset.time=c.time;o.dataset.name=c.name;o.dataset.tea=c.teacher;
+        if(isFull(c)){o.disabled=true;o.textContent+='・已額滿';}
         og.appendChild(o);
       });
       sel.appendChild(og);
@@ -781,6 +750,7 @@ function initDropdowns(){
         o.value=c.id;
         o.textContent=dateRange(c)+dayHint(c.day)+' '+c.time+'  '+c.name+'（'+c.teacher+'）';
         o.dataset.date=dateRange(c);o.dataset.dayHint=dayHint(c.day);o.dataset.time=c.time;o.dataset.name=c.name;o.dataset.tea=c.teacher;
+        if(isFull(c)){o.disabled=true;o.textContent+='・已額滿';}
         og.appendChild(o);
       });
       sel.appendChild(og);
@@ -817,8 +787,10 @@ function buildCustomDropdown(sel){
         const nm=opt.dataset.name||opt.textContent;
         const tea=opt.dataset.tea||'';
         it.innerHTML='<span class="cd-time">'+date+dayHint+' '+t+'</span><span class="cd-name">'+nm+'</span>'+(tea?'<span class="cd-tea">'+tea+'</span>':'');
+        if(opt.disabled){it.classList.add('full');it.setAttribute('aria-disabled','true');it.querySelector('.cd-name').insertAdjacentHTML('beforeend','<b class="cd-full">已額滿</b>');}
         it.addEventListener('click',(ev)=>{
           ev.stopPropagation();
+          if(opt.disabled)return;
           sel.value=opt.value;
           trigger.querySelector('.cd-label').textContent=opt.textContent;
           trigger.classList.remove('placeholder');
@@ -949,6 +921,7 @@ async function submitForm(){
       signal:controller.signal
     });
     const json=await res.json().catch(()=>({ok:false,error:'回應格式錯誤'}));
+    if(json.code==='class_full'){showAlert(json.error,15000);loadSeats();return;}
     if(!res.ok||!json.ok)throw new Error(json.error||('HTTP '+res.status));
     success=true;
     console.info('[register] submit success, id='+(json&&json.id||'?'));
@@ -993,8 +966,31 @@ function copy(text){
   }).catch(()=>{});
 }
 
+/* 讀取後台名額；讀取失敗時沿用班表預設值，送出時伺服器會再檢查一次 */
+async function loadSeats(){
+  try{
+    const res=await fetch('/api/class-seats',{cache:'no-store'});const json=await res.json();
+    if(!res.ok||!json.ok)return;
+    nextClassData.forEach(c=>{const row=json.seats[LUBY_CLASS_KEY(c)];c.liveSeats=row?row.seats:undefined;});
+  }catch{return;}
+  const picked=selectedClass;
+  ['fNextClass','fManualClass'].forEach(id=>{const sel=document.getElementById(id);if(sel._cd){sel._cd.wrap.remove();delete sel._cd;}});
+  initDropdowns();
+  if(mode==='new'&&pickMode==='quiz'&&qStep>=quizData.length)renderQuiz();
+  if(!picked)return;
+  if(isFull(picked)){onClassPick('');showAlert('「'+picked.day+' '+picked.time+' '+picked.name+'」已額滿，請改選其他班別。',10000);return;}
+  const sel=document.getElementById(mode==='returning'?'fNextClass':'fManualClass');
+  if(mode==='returning'||pickMode==='manual'){
+    sel.value=picked.id;const opt=sel.selectedOptions[0];
+    if(opt){sel._cd.trigger.querySelector('.cd-label').textContent=opt.textContent;sel._cd.trigger.classList.remove('placeholder');
+      sel._cd.panel.querySelectorAll('.cd-opt').forEach(o=>o.classList.toggle('selected',o.dataset.value===opt.value));}
+  }
+  renderSelectedClass();
+}
+
 /* boot */
 initDropdowns();
+loadSeats();
 bindChips();
 updateSubmitButton();
 </script>

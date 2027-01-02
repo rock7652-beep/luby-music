@@ -115,7 +115,7 @@ test('舊 iPhone 資料：備份、核對、匯入、不更動原資料、不可
 });
 
 test('雲端未就緒：不顯示 0 元假象，仍可備份舊資料', async () => {
-  app.control.fail = { error: new ExpenseError(503, 'not_ready', '雲端支出資料表尚未建立。') };
+  app.control.fail = { error: new ExpenseError(503, 'not_ready', '雲端資料表尚未建立。') };
   const page = await open('iPhone', { storage: { [KEY]: '[{"broken"' } });
   assert.match(await page.textContent('#storageNotice'), /尚未建立/);
   assert.equal(await page.isVisible('.bottom-nav'), false); assert.equal(await page.isVisible('#exportBackup'), false);
