@@ -96,6 +96,9 @@ export default async function handler(req, res) {
     const ids = Array.isArray(body.ids)
       ? [...new Set(body.ids.map(value => String(value || '').trim()).filter(Boolean))].slice(0, 50)
       : [];
+    if (process.env.VERCEL_ENV === 'preview') {
+      return noStoreJson(res, 403, { ok: false, error: 'Preview 顯示的是真正的報名名單，不能在這裡移除資料。' });
+    }
     if (body.action !== 'trash' || !ids.length) {
       return noStoreJson(res, 400, { ok: false, error: '請選擇要移至回收區的報名資料' });
     }

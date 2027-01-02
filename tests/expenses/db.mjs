@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 const BIN = process.env.PG_BIN || ['/usr/lib/postgresql/16/bin', '/usr/lib/postgresql/17/bin'].find(existsSync);
-const MIGRATIONS = ['20261228090000_company_expenses.sql', '20270102090000_class_seats.sql', '20270102120000_class_seat_reserve.sql']
+const MIGRATIONS = ['20261228090000_company_expenses.sql', '20270102090000_class_seats.sql', '20270102120000_class_seat_reserve.sql', '20270102150000_class_seats_manual.sql']
   .map(name => new URL('../../supabase/migrations/' + name, import.meta.url).pathname);
 
 export function startDb() {

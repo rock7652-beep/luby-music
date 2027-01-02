@@ -1,6 +1,7 @@
 /* 下一期班表的唯一來源：三個報名頁、名額管理與報名檢查共用。
- * seats 是預設剩餘名額（省略＝不限，0＝額滿）；後台「班級名額」儲存過的班級以後台為準。
+ * 每班預設 6 位；個別班可用 seats 指定不同的預設剩餘名額（0＝額滿）。後台調整過的班級以後台為準。
  * 名額以「開課日＋星期＋時間＋老師」對應班級，換新一期班表後會自動重新計算。 */
+globalThis.LUBY_DEFAULT_SEATS=6;
 globalThis.LUBY_CLASSES=[
 {"id":1,"name":"吉他初級","level":"初級","day":"週一","time":"19:00","startDate":"1/4","endDate":"2/22","teacher":"張鈺君","lessons":7,"price":3150},
 {"id":2,"name":"吉他中級 #2","level":"中級","day":"週一","time":"20:00","startDate":"1/4","endDate":"2/22","teacher":"張鈺君","lessons":7,"price":3850},

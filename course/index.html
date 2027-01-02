@@ -516,7 +516,7 @@ html{scroll-behavior:smooth;}
 <script>
 /* 班表在 /assets/class-schedule.js，名額由後台「班級名額」控制 */
 const nextClassData=globalThis.LUBY_CLASSES;
-const classSeats=c=>c.liveSeats===undefined?(c.seats??null):c.liveSeats; // null＝不限，0＝額滿
+const classSeats=c=>c.liveSeats===undefined?(c.seats??LUBY_DEFAULT_SEATS):c.liveSeats; // 0＝額滿
 const isFull=c=>classSeats(c)===0;
 
 /* =========================================================
@@ -698,7 +698,7 @@ function renderSelectedClass(){
     '<div class="cc-meta">'+
       c.day+' '+c.time+' ・ '+c.teacher+' 老師<br>'+
       c.startDate+' ~ '+c.endDate+' ・ 共 '+c.lessons+' 堂'+
-      (classSeats(c)===null?'':'<br>剩餘 '+classSeats(c)+' 名')+
+      (classSeats(c)!==null&&classSeats(c)<=3?'<br>剩餘 '+classSeats(c)+' 名':'')+
     '</div>'+
     '<div class="cc-price">'+
       '<span class="cc-price-label">學費</span>'+
