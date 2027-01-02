@@ -35,6 +35,11 @@ export async function startServer({ port = 0 } = {}) {
     if (url.pathname === '/api/admin-auth') return adminAuth(req, res);
     if (url.pathname === '/api/expenses') return expenses(req, res);
     if (url.pathname === '/api/class-seats') return classSeats(req, res);
+    if (url.pathname === '/api/admin-registrations') { // 模擬 Google 試算表名單
+      if (control.peopleDown) return res.status(502).json({ ok: false, error: '暫時無法讀取線上報名資料' });
+      if (req.method === 'POST') { const { ids } = JSON.parse(req.body); control.people = control.people.filter(r => !ids.includes(r['資料ID'])); return res.status(200).json({ ok: true, removed: ids.length }); }
+      return res.status(200).json({ ok: true, rows: control.people || [] });
+    }
     if (url.pathname === '/api/register') return register(req, res);
     if (url.pathname === '/assets/expense-data.private.js' && control.privateData) { res.setHeader('Content-Type', 'text/javascript'); return res.end('window.LUBY_EXPENSE_DATA=' + JSON.stringify(control.privateData)); }
     const file = path.normalize(path.join(ROOT, url.pathname.endsWith('/') ? url.pathname + 'index.html' : url.pathname));

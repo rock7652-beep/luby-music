@@ -18,7 +18,7 @@ export async function reserveSeat(rpc, body, timeout = 4000) {
   let timer;
   try {
     const result = await Promise.race([
-      rpc('class_seats_reserve', { ...common, p_default: target.seats ?? null, p_person: person }),
+      rpc('class_seats_reserve', { ...common, p_default: target.seats ?? globalThis.LUBY_DEFAULT_SEATS, p_person: person }),
       new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('timeout')), timeout); })
     ]);
     return {
@@ -48,17 +48,24 @@ export function createClassSeatsHandler(rpc) {
       if (!hasSameOrigin(req)) return noStoreJson(res, 403, { ok: false, code: 'forbidden', error: '來源驗證失敗' });
       let body;
       try { body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body; } catch { body = null; }
-      const target = findClass(body?.key);
-      if (!target) return noStoreJson(res, 400, { ok: false, code: 'invalid', error: '找不到這個班級，請重新整理。' });
-      const { seats, version } = body;
-      if (!(seats === null || Number.isInteger(seats) && seats >= 0 && seats <= 99) || !Number.isInteger(version) || version < 0) {
-        return noStoreJson(res, 400, { ok: false, code: 'invalid', error: '名額須為 0–99 的整數。' });
+      const items = Array.isArray(body?.items) ? body.items : [];
+      if (!items.length || items.length > 60) return noStoreJson(res, 400, { ok: false, code: 'invalid', error: '操作格式不正確。' });
+      for (const item of items) {
+        if (!findClass(item?.key)) return noStoreJson(res, 400, { ok: false, code: 'invalid', error: '找不到這個班級，請重新整理。' });
+        if (!(Number.isInteger(item.seats) && item.seats >= 0 && item.seats <= 99) || !Number.isInteger(item.version) || item.version < 0) {
+          return noStoreJson(res, 400, { ok: false, code: 'invalid', error: '名額須為 0–99 的整數。' });
+        }
       }
-      const result = await rpc('class_seats_save', {
-        p_scope: scope, p_key: body.key, p_label: labelOf(target),
-        p_seats: seats, p_default: target.seats ?? null, p_version: version
-      });
-      if (result.status !== 'ok') return noStoreJson(res, 409, { ok: false, code: 'conflict', error: '這個班的名額剛有變動（新報名或另一台裝置），已載入最新名額，請確認後再調整。' });
+      let stale = 0;
+      for (const { key, seats, version } of items) {
+        const target = findClass(key);
+        const result = await rpc('class_seats_save', {
+          p_scope: scope, p_key: key, p_label: labelOf(target),
+          p_seats: seats, p_default: target.seats ?? globalThis.LUBY_DEFAULT_SEATS, p_version: version
+        });
+        if (result.status !== 'ok') stale += 1;
+      }
+      if (stale) return noStoreJson(res, 409, { ok: false, code: 'conflict', error: '名額剛有變動（新報名或另一台裝置），已載入最新名額，請確認後再調整。' });
       return await list();
     } catch (error) {
       if (error?.status) return noStoreJson(res, error.status, { ok: false, code: error.code, error: error.message });
