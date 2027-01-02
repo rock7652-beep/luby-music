@@ -23,7 +23,6 @@ window.__lubyDatesPrefetch = fetch('/api/guitar-dates')
 *{box-sizing:border-box;margin:0;padding:0;}
 body{background:var(--paper);color:var(--ink);font-family:'Noto Sans TC',sans-serif;font-weight:300;min-height:100vh;-webkit-font-smoothing:antialiased;}
 body::before{content:'';position:fixed;inset:0;background:radial-gradient(circle at 50% 0%,rgba(255,255,255,.92),transparent 42%);pointer-events:none;z-index:0;}
-body.admin-view::before{display:none;}
 .page{display:none;}.page.active{display:block;}
 
 /* FRONT */
@@ -92,98 +91,8 @@ footer{text-align:center;margin-top:34px;font-size:.7rem;color:var(--muted);lett
 .admin-link:hover{opacity:0.8;}
 .spinner{display:inline-block;width:13px;height:13px;border:2px solid rgba(245,240,232,0.3);border-top-color:var(--cream);border-radius:50%;animation:spin 0.8s linear infinite;vertical-align:middle;margin-right:5px;}
 
-/* ADMIN */
-#adminPage{background:var(--ab);min-height:100vh;color:#e0e4f0;width:100%;max-width:100vw;overflow-x:hidden;}
-.aw{width:100%;max-width:740px;min-width:0;margin:0 auto;padding:36px 18px 56px;display:flex;flex-direction:column;}
-.ahdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:10px;}
-.atitle{font-family:'Noto Serif TC',serif;font-size:1.3rem;color:#e0e4f0;letter-spacing:0.15em;}
-.atitle span{color:var(--aa);}
-.back-btn{padding:7px 16px;background:transparent;border:1px solid var(--abr);color:#aab;border-radius:4px;cursor:pointer;font-size:0.78rem;transition:all 0.2s;}
-.back-btn:hover{border-color:var(--aa);color:var(--aa);}
-.ahdr-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;}
-.logout-btn{padding:7px 16px;background:rgba(192,112,128,.08);border:1px solid rgba(192,112,128,.45);color:#d28b9a;border-radius:4px;cursor:pointer;font-size:.78rem;transition:all .2s;}
-.logout-btn:hover{background:rgba(192,112,128,.16);border-color:#d28b9a;}
-.acard{width:100%;max-width:100%;min-width:0;background:var(--ac);border:1px solid var(--abr);border-radius:8px;padding:24px;margin-bottom:18px;overflow:hidden;}
-.acard-title{font-size:0.75rem;font-weight:500;color:var(--aa);letter-spacing:0.2em;text-transform:uppercase;margin-bottom:18px;}
-.add-form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;}
-.add-form .af{display:flex;flex-direction:column;gap:5px;}
-.add-form label{font-size:0.72rem;color:#8a93b0;letter-spacing:0.1em;}
-.add-form input[type=date]{background:#1a1f2e;border:1px solid var(--abr);color:#e0e4f0;padding:8px 11px;border-radius:4px;font-size:0.83rem;outline:none;font-family:'Noto Sans TC',sans-serif;width:155px;}
-.add-form input[type=date]:focus{border-color:var(--aa);}
-.add-btn{padding:8px 20px;background:var(--aa);color:white;border:none;border-radius:4px;font-size:0.83rem;cursor:pointer;letter-spacing:0.08em;transition:all 0.2s;white-space:nowrap;}
-.add-btn:hover{background:#6ba3ff;}
-.slotcbs{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px;}
-.slcb{position:relative;}
-.slcb input{position:absolute;opacity:0;}
-.slcb label{display:inline-flex;align-items:center;padding:5px 13px;border:1px solid var(--abr);border-radius:20px;font-size:0.78rem;color:#8a93b0;cursor:pointer;transition:all 0.2s;user-select:none;}
-.slcb input:checked+label{border-color:var(--aa);color:var(--aa);background:rgba(79,142,247,0.1);}
-.slcb-title{font-size:0.7rem;color:#6a73a0;letter-spacing:0.1em;margin-bottom:5px;margin-top:14px;}
-.dates-list{display:flex;flex-direction:column;gap:10px;}
-.di{background:#1e2438;border:1px solid var(--abr);border-radius:6px;padding:14px 16px;}
-.di-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;flex-wrap:wrap;gap:6px;}
-.di-name{font-family:'Noto Serif TC',serif;font-size:0.92rem;color:#d0d8f0;letter-spacing:0.1em;}
-.di-btns{display:flex;gap:6px;}
-.tog-btn{padding:4px 11px;background:transparent;border:1px solid var(--abr);color:#8a93b0;border-radius:4px;font-size:0.73rem;cursor:pointer;transition:all 0.2s;}
-.tog-btn:hover{border-color:#aaa;color:#ccc;}
-.del-btn{padding:4px 11px;background:transparent;border:1px solid #553040;color:#c07080;border-radius:4px;font-size:0.73rem;cursor:pointer;transition:all 0.2s;}
-.del-btn:hover{background:#553040;color:#ff8fa0;}
-.slot-tags{display:flex;max-width:100%;min-width:0;flex-wrap:wrap;gap:5px;align-items:center;}
-.stag{max-width:100%;font-size:0.72rem;padding:3px 10px;border-radius:10px;background:rgba(79,142,247,0.12);color:var(--aa);border:1px solid rgba(79,142,247,0.22);white-space:nowrap;}
-.badge{font-size:0.7rem;padding:2px 9px;border-radius:9px;}
-.empty-hint{text-align:center;color:#4a5370;padding:20px;font-size:0.82rem;}
-.cfg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
-@media(max-width:480px){.cfg-grid{grid-template-columns:1fr;}}
-.cff{display:flex;min-width:0;max-width:100%;flex-direction:column;gap:5px;}
-.cff label{font-size:0.7rem;color:#8a93b0;letter-spacing:0.1em;}
-.cff input{width:100%;min-width:0;max-width:100%;background:#1a1f2e;border:1px solid var(--abr);color:#e0e4f0;padding:8px 11px;border-radius:4px;font-size:0.8rem;outline:none;font-family:'Noto Sans TC',sans-serif;}
-.cff input:focus{border-color:var(--aa);}
-.save-cfg-btn{margin-top:12px;padding:8px 20px;background:#2d6a4f;color:white;border:none;border-radius:4px;font-size:0.8rem;cursor:pointer;letter-spacing:0.1em;transition:all 0.2s;}
-.save-cfg-btn:hover{background:#3a8a64;}
-.cfg-ok{font-size:0.73rem;color:#4aaa7a;margin-top:7px;display:none;}
-.cfg-note{font-size:0.7rem;color:#4a5370;margin-top:9px;line-height:1.65;}
-.ahdr{order:0;}
-.admin-slots-card{order:1;}
-.admin-add-date-card{order:2;}
-.admin-special-card{order:3;}
-.advanced-card{order:4;}
-.advanced-card.collapsed{padding-bottom:4px;}
-.advanced-card.collapsed > :not(.acard-title){display:none!important;}
-.advanced-card .acard-title{cursor:pointer;display:flex;justify-content:space-between;align-items:center;}
-.advanced-card .acard-title::after{content:'收合';font-size:.68rem;letter-spacing:.06em;color:#6a73a0;font-weight:400;}
-.advanced-card.collapsed .acard-title::after{content:'展開';color:var(--aa);}
-/* Admin workspace refresh — presentation only; booking logic stays unchanged. */
-body.admin-view{background:#f7f4ee;color:#172033;}
-#adminPage{--ab:#f7f4ee;--ac:#fffdfa;--abr:#ded8cf;--aa:#ad7148;background:radial-gradient(circle at 100% 0,rgba(173,113,72,.11),transparent 34%),#f7f4ee;color:#172033;}
-.aw{max-width:1080px;padding:30px 22px 70px;}
-.ahdr{padding-bottom:24px;border-bottom:1px solid #ded8cf;margin-bottom:32px;}
-.atitle{display:grid;gap:4px;color:#172033;font-size:1.45rem;letter-spacing:.03em;}
-.atitle span{color:#ad7148;}.atitle .admin-kicker{font:700 .62rem/1.2 'Noto Sans TC',sans-serif;letter-spacing:.2em;color:#ad7148;}
-.ahdr-actions{align-items:center}.back-btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border:1px solid #d7d0c6;border-radius:999px;background:rgba(255,255,255,.65);color:#172033;font-weight:500;text-decoration:none}.back-btn:hover{border-color:#ad7148;color:#8f5d3c}.logout-btn{min-height:40px;padding:0 16px;border-radius:999px;background:transparent;border-color:#dbc7c7;color:#9c5757}.acard{border-color:#ded8cf;border-radius:18px;background:#fffdfa;padding:28px;box-shadow:0 10px 30px rgba(40,35,31,.05)}.acard-title{color:#ad7148;font-size:.78rem;font-weight:700}.di{background:#f8f5ef;border-color:#e3ddd4;border-radius:12px}.di-name{color:#172033}.add-form label,.cff label{color:#687286}.add-form input[type=date],.cff input{background:#fff;border-color:#d9d3ca;color:#172033;border-radius:9px;min-height:42px}.add-btn{min-height:42px;border-radius:9px;background:#172033}.add-btn:hover{background:#26344b}.slcb label{border-color:#d9d3ca;color:#687286;background:#fff}.slcb input:checked+label{border-color:#ad7148;color:#8f5d3c;background:#f8eee7}.tog-btn{border-color:#d9d3ca;color:#586174;background:#fff}.del-btn{border-color:#e0caca;color:#a45c62}.stag{background:#eee8df;color:#76533c;border-color:#ddcdbf}.empty-hint,.cfg-note{color:#858c99}.save-cfg-btn{border-radius:9px}.advanced-card.collapsed{background:transparent;box-shadow:none;border-style:dashed}.lbox{background:#fffdfa;border:0;border-radius:22px;padding:38px 32px;width:min(360px,calc(100% - 32px));box-shadow:0 24px 70px rgba(0,0,0,.24)}#loginOverlay{background:#0d192b}.ltitle{color:#172033;font-size:1.3rem}.lsub{color:#687286}.lbox input[type=password]{min-height:48px;background:#fff;border-color:#d9d3ca;color:#172033;border-radius:10px}.login-btn{min-height:48px;background:#172033;border-radius:10px}.login-btn:hover{background:#26344b}
-.admin-toast{position:fixed;top:20px;right:20px;z-index:1200;display:grid;grid-template-columns:auto 1fr auto;align-items:start;gap:12px;width:min(390px,calc(100% - 28px));padding:15px 16px;border:1px solid #d9d3ca;border-radius:14px;background:#fffdfa;color:#172033;box-shadow:0 18px 50px rgba(13,25,43,.18);transform:translateY(-14px);opacity:0;pointer-events:none;transition:.22s ease}.admin-toast.show{transform:none;opacity:1;pointer-events:auto}.admin-toast-dot{width:10px;height:10px;margin-top:6px;border-radius:50%;background:#ad7148}.admin-toast.success .admin-toast-dot{background:#25805e}.admin-toast.error .admin-toast-dot{background:#b84e56}.admin-toast.saving .admin-toast-dot{background:#ad7148;animation:pulse 1s ease infinite}.admin-toast-copy{display:grid;gap:2px}.admin-toast-title{font-size:.82rem;font-weight:700}.admin-toast-detail{color:#687286;font-size:.72rem;line-height:1.55}.admin-toast-close{border:0;background:transparent;color:#778092;cursor:pointer;font-size:1rem}.section-intro{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:18px}.section-copy{display:grid;gap:5px}.section-copy .acard-title{margin:0}.section-copy p{margin:0;color:#687286;font-size:.75rem;line-height:1.7}.section-step{display:grid;place-items:center;min-width:34px;height:34px;border-radius:10px;background:#f1e8df;color:#9a613e;font-size:.7rem;font-weight:700}.slot-legend{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.legend-item{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;background:#f7f4ee;color:#687286;font-size:.68rem}.legend-item::before{content:'';width:7px;height:7px;border-radius:50%;background:#25805e}.legend-item.closed::before{background:#8c9199}.legend-item.booked::before{background:#b85a61}.advanced-warning{margin:0 0 18px;padding:12px 14px;border-left:3px solid #ad7148;border-radius:7px;background:#f8eee7;color:#74523d;font-size:.72rem;line-height:1.7}@keyframes pulse{50%{opacity:.35}}
-@media(max-width:520px){
-  .aw{padding:22px 14px 48px;overflow-x:hidden;}
-  .ahdr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-bottom:20px;}
-  .atitle{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:1.05rem;letter-spacing:.04em;white-space:nowrap;}
-  .back-btn{padding:8px 10px;font-size:.7rem;white-space:nowrap;}
-  .acard{padding:20px 16px;}
-  .acard-title{letter-spacing:.12em;}
-  .add-form .af,.add-form input[type=date]{width:100%;}
-  .add-btn{min-height:42px;}
-  .tog-btn,.del-btn{min-height:32px;}
-  .slot-tags{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;}
-  .stag{width:100%;justify-content:center;text-align:center;}
-  .aw{padding:18px 14px 52px}.ahdr{display:flex;align-items:flex-start;padding-bottom:18px}.atitle{font-size:1.15rem}.ahdr-actions{width:100%;display:grid;grid-template-columns:1fr 1fr auto}.back-btn,.logout-btn{padding:0 12px;font-size:.7rem}.acard{padding:20px 16px;border-radius:15px}.admin-toast{top:12px;right:14px}.section-intro{gap:12px}.section-copy p{font-size:.72rem}
-}
-#loginOverlay{position:fixed;inset:0;background:var(--ab);z-index:999;display:none;align-items:center;justify-content:center;}
-#loginOverlay.show{display:flex;}
-.lbox{background:var(--ac);border:1px solid var(--abr);border-radius:10px;padding:36px 32px;width:300px;text-align:center;}
-.ltitle{font-family:'Noto Serif TC',serif;font-size:1.05rem;color:#d0d8f0;letter-spacing:0.15em;margin-bottom:4px;}
-.lsub{font-size:0.72rem;color:#5a6880;margin-bottom:20px;letter-spacing:0.1em;}
-.lbox input[type=password]{background:#1a1f2e;border:1px solid var(--abr);color:#e0e4f0;padding:10px 13px;border-radius:4px;font-size:0.86rem;outline:none;width:100%;margin-bottom:10px;font-family:'Noto Sans TC',sans-serif;}
-.lbox input[type=password]:focus{border-color:var(--aa);}
-.login-btn{width:100%;padding:10px;background:var(--aa);color:white;border:none;border-radius:4px;font-size:0.86rem;cursor:pointer;letter-spacing:0.12em;font-family:'Noto Serif TC',serif;transition:all 0.2s;}
-.login-btn:hover{background:#6ba3ff;}
-.lerr{font-size:0.72rem;color:#e07070;margin-top:7px;min-height:16px;}
+/* 後台樣式在 /assets/admin-care.css，只由 /admin/guitar-care/ 載入；顧客頁一律隱藏後台元件 */
+#loginOverlay,#adminToast{display:none;}
 @keyframes fadeDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -197,13 +106,13 @@ body.admin-view{background:#f7f4ee;color:#172033;}
   <button class="admin-toast-close" type="button" onclick="hideAdminNotice()" aria-label="關閉提示">×</button>
 </div>
 
-<div id="loginOverlay">
-  <div class="lbox">
-    <div class="ltitle">陸比音樂</div>
-    <div class="lsub">店家管理後台</div>
+<div id="loginOverlay" class="login">
+  <div class="lbox login-card">
+    <h1>陸比音樂</h1><p class="sub">登入保養預約管理</p>
+    <label for="pwInput">管理密碼</label>
     <input type="password" id="pwInput" placeholder="請輸入管理密碼" onkeydown="if(event.key==='Enter')doLogin()">
-    <button class="login-btn" onclick="doLogin()">進入後台</button>
-    <div class="lerr" id="loginErr"></div>
+    <button class="login-btn primary" onclick="doLogin()">登入</button>
+    <div class="lerr message" id="loginErr"></div>
   </div>
 </div>
 
@@ -334,15 +243,9 @@ body.admin-view{background:#f7f4ee;color:#172033;}
 
 <!-- ADMIN PAGE -->
 <div id="adminPage" class="page">
-<div class="aw">
-  <div class="ahdr">
-    <div class="atitle"><span class="admin-kicker">BOOKING MANAGEMENT</span>吉他保養 <span>預約管理</span></div>
-    <div class="ahdr-actions">
-      <a class="back-btn" href="/admin/">管理首頁</a>
-      <button class="back-btn" onclick="goFront()">查看預約頁</button>
-      <button class="logout-btn" onclick="logoutAdmin()">安全登出</button>
-    </div>
-  </div>
+<header class="bar" data-page="guitar-care"><div class="bar-actions"><a href="/guitar-care/">看預約頁</a><button onclick="logoutAdmin()">登出</button></div></header>
+<div class="aw page-main">
+  <div class="page-head"><h1>吉他保養預約</h1></div>
 
   <div class="acard advanced-card collapsed">
     <div class="acard-title" role="button" tabindex="0" onclick="toggleAdvancedCard(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleAdvancedCard(this)}">進階設定：通知與資料連線</div>
@@ -355,33 +258,33 @@ body.admin-view{background:#f7f4ee;color:#172033;}
       <div class="cff"><label>店家收件信箱</label><input type="email" id="cfgOE" placeholder="lubymusic@hotmail.com"></div>
       <div class="cff"><label>Google Sheets 網址</label><input type="password" id="cfgGS" placeholder="https://script.google.com/..."></div>
     </div>
-    <button class="save-cfg-btn" onclick="saveConfig()">儲存設定</button>
+    <button class="save-cfg-btn primary" onclick="saveConfig()">儲存設定</button>
     <div class="cfg-ok" id="cfgOk">設定已儲存</div>
     <div class="cfg-note">這些是系統連線資料，日常開關時段不需要修改。</div>
   </div>
 
   <div class="acard admin-slots-card">
-    <div class="section-intro"><div class="section-copy"><div class="acard-title">固定週六時段</div><p>系統自動顯示未來 4 個週六。直接點選時段旁的「關／開」，變更會自動儲存。</p></div><span class="section-step">01</span></div>
+    <div class="section-intro"><div class="section-copy"><div class="acard-title">固定週六時段</div><p>未來 4 個週六。點一下時段就能開放或關閉，會自動儲存。</p></div></div>
     <div class="slot-legend"><span class="legend-item">可預約</span><span class="legend-item closed">已關閉</span><span class="legend-item booked">已有預約</span></div>
     <div class="dates-list" id="adminDatesList"><div class="empty-hint">載入中…</div></div>
   </div>
 
   <div class="acard admin-add-date-card">
-    <div class="section-intro"><div class="section-copy"><div class="acard-title">新增特殊開放日期</div><p>需要額外開放平日或週日時使用；單日只需填起始日期。</p></div><span class="section-step">02</span></div>
+    <div class="section-intro"><div class="section-copy"><div class="acard-title">新增特殊開放日期</div><p>需要額外開放平日或週日時使用；單日只需填起始日期。</p></div></div>
     <div class="add-form">
       <div class="af"><label>起始日期</label><input type="date" id="newDateFrom"></div>
-      <div class="af"><label>結束日期 <span style="color:#555e7a;">（單日可留空）</span></label><input type="date" id="newDateTo"></div>
-      <button class="add-btn" onclick="addDate()" id="addDateBtn">新增日期</button>
+      <div class="af"><label>結束日期（單日可留空）</label><input type="date" id="newDateTo"></div>
+      <button class="add-btn primary" onclick="addDate()" id="addDateBtn">新增日期</button>
     </div>
-    <div class="slcb-title" style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;">
+    <div class="slcb-title">
       <span>開放時段（可多選）</span>
-      <button onclick="toggleAllSlots()" id="toggleAllBtn" style="padding:3px 12px;background:transparent;border:1px solid var(--abr);color:#8a93b0;border-radius:12px;font-size:0.72rem;cursor:pointer;">全部取消</button>
+      <button onclick="toggleAllSlots()" id="toggleAllBtn" class="text-button">全部取消</button>
     </div>
     <div class="slotcbs" id="newSlotCbs"></div>
   </div>
 
   <div class="acard admin-special-card">
-    <div class="section-intro"><div class="section-copy"><div class="acard-title">已建立的特殊日期</div><p>可暫停整天、重新開啟、調整個別時段，或刪除不再使用的日期。</p></div><span class="section-step">03</span></div>
+    <div class="section-intro"><div class="section-copy"><div class="acard-title">已建立的特殊日期</div><p>可暫停整天、重新開啟、調整個別時段，或刪除不再使用的日期。</p></div></div>
     <div class="dates-list" id="adminSpecialList"><div class="empty-hint">尚未新增特殊日期</div></div>
   </div>
 </div>
@@ -617,7 +520,7 @@ async function doLogin() {
     startAdminSessionChecks();
     renderAdmin();
   } catch(e) { err.textContent = e.message || '登入失敗'; }
-  finally { btn.disabled = false; btn.textContent = '進入後台'; }
+  finally { btn.disabled = false; btn.textContent = '登入'; }
 }
 
 async function logoutAdmin() {
@@ -632,13 +535,6 @@ document.addEventListener('visibilitychange', function() {
     checkAdminSession();
   }
 });
-
-function goFront() {
-  document.body.classList.remove('admin-view');
-  document.getElementById('frontPage').classList.add('active');
-  document.getElementById('adminPage').classList.remove('active');
-  renderFrontDates();
-}
 
 // ============================================================
 // 工具
@@ -712,24 +608,19 @@ async function renderAdminDates(refreshRemote = true) {
   }).catch(()=>{});
 }
 
+function slotTiles(date, slots, closedSlots, bookedKeys) {
+  return slots.map(s => {
+    if (bookedKeys.has(date+'|'+s)) return `<div class="slot booked"><b>${s}</b><span>已有預約</span><button onclick="cancelBooking('${date}','${s}')" aria-label="取消 ${s} 的預約">取消預約</button></div>`;
+    const closed = closedSlots.includes(s), saving = slotSyncQueue.has(date+'|'+s);
+    return `<button class="slot${closed?' closed':''}" aria-pressed="${!closed}" onclick="toggleSlot('${date}','${s}')"><b>${s}</b><span>${closed?'已關閉':'可預約'}${saving?'・儲存中':''}</span></button>`;
+  }).join('');
+}
+
 function _renderSaturdays(satDates, closedMap, bookedKeys) {
   const el = document.getElementById('adminDatesList');
   el.innerHTML = satDates.map(ds => {
     const closedSlots = closedMap[ds] || [];
-    const tags = SAT_SLOTS.map(s => {
-      const isBooked = bookedKeys.has(ds+'|'+s);
-      const isClosed = closedSlots.includes(s);
-      const isSaving = slotSyncQueue.has(ds+'|'+s);
-      let ts = '';
-      if (isBooked) ts='background:rgba(180,80,80,0.15);color:#c07080;border-color:rgba(180,80,80,0.3);';
-      else if (isClosed) ts='background:rgba(100,100,100,0.15);color:#888;border-color:rgba(100,100,100,0.3);text-decoration:line-through;';
-      const al = isClosed?'開':'關', ac = isClosed?'#4aaa7a':'#c07080';
-      return `<span class="stag" style="${ts}display:inline-flex;align-items:center;gap:4px;">${s}${isBooked?' 已約':isClosed?' 關閉':''}
-        ${isBooked
-          ? `<button onclick="cancelBooking('${ds}','${s}')" style="background:none;border:none;cursor:pointer;color:#e07070;font-size:0.68rem;padding:0 2px;">取消</button>`
-          : `<button onclick="toggleSlot('${ds}','${s}')" style="background:none;border:none;cursor:pointer;color:${ac};font-size:0.68rem;padding:0 2px;">${al}${isSaving?' <span aria-label="背景同步中，仍可繼續點擊" style="opacity:.65;"> 同步中</span>':''}</button>`
-        }</span>`;
-    }).join('');
+    const tags = slotTiles(ds, SAT_SLOTS, closedSlots, bookedKeys);
     return `<div class="di"><div class="di-hdr"><div class="di-name">${fmtDate(ds)}</div></div><div class="slot-tags">${tags}</div></div>`;
   }).join('');
 }
@@ -740,32 +631,16 @@ function _renderSpecialDates(specialDates, bookedKeys) {
   spEl.innerHTML = specialDates.sort((a,b)=>a.date.localeCompare(b.date)).map(d => {
     const closedSlots = d.closedSlots || [];
     const act = d.active !== false;
-    const tags = (d.slots || SAT_SLOTS).map(s => {
-      const isBooked = bookedKeys.has(d.date+'|'+s);
-      const isClosed = closedSlots.includes(s);
-      const isSaving = slotSyncQueue.has(d.date+'|'+s);
-      let ts = '';
-      if (isBooked) ts='background:rgba(180,80,80,0.15);color:#c07080;border-color:rgba(180,80,80,0.3);';
-      else if (isClosed) ts='background:rgba(100,100,100,0.15);color:#888;border-color:rgba(100,100,100,0.3);text-decoration:line-through;';
-      const al = isClosed?'開':'關', ac = isClosed?'#4aaa7a':'#c07080';
-      return `<span class="stag" style="${ts}display:inline-flex;align-items:center;gap:4px;">${s}${isBooked?' 已約':isClosed?' 關閉':''}
-        ${isBooked
-          ? `<button onclick="cancelBooking('${d.date}','${s}')" style="background:none;border:none;cursor:pointer;color:#e07070;font-size:0.68rem;padding:0 2px;">取消</button>`
-          : `<button onclick="toggleSlot('${d.date}','${s}')" style="background:none;border:none;cursor:pointer;color:${ac};font-size:0.68rem;padding:0 2px;">${al}${isSaving?' <span aria-label="背景同步中，仍可繼續點擊" style="opacity:.65;"> 同步中</span>':''}</button>`
-        }</span>`;
-    }).join('');
+    const tags = slotTiles(d.date, d.slots || SAT_SLOTS, closedSlots, bookedKeys);
     return `<div class="di">
       <div class="di-hdr">
-        <div class="di-name">${fmtDate(d.date)}</div>
+        <div class="di-name">${fmtDate(d.date)} <span class="pill ${act?'on':''}">${act?'開放中':'已暫停'}</span></div>
         <div class="di-btns">
           <button class="tog-btn" onclick="toggleDate('${d.date}')">${act?'暫停':'開啟'}</button>
           <button class="del-btn" onclick="deleteDate('${d.date}')">刪除</button>
         </div>
       </div>
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span class="badge" style="background:${act?'rgba(79,142,247,0.15)':'rgba(150,80,80,0.15)'};color:${act?'var(--aa)':'#c07080'};">${act?'開放中':'已暫停'}</span>
-        <div class="slot-tags">${tags}</div>
-      </div>
+      <div class="slot-tags">${tags}</div>
     </div>`;
   }).join('');
 }
