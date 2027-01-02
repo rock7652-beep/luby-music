@@ -43,7 +43,7 @@ function renderClasses(){
     const n=seatsOf(c),taken=n===null?0:Math.max(0,SIZE-n),count=countOf(c),name=esc(title(c)+' '+c.teacher);
     return '<div class="class'+(n===0?' full':'')+'" data-i="'+i+'"><time>'+esc(c.time)+'</time><b>'+esc(c.name)+'</b>'+
       '<div class="step"><button type="button" data-step="-1" aria-label="'+name+' 減一個名額"'+(n?off:' disabled')+'>−</button><input type="number" inputmode="numeric" min="0" max="99" value="'+(n??'')+'" placeholder="不限" aria-label="'+name+' 剩餘名額"'+off+'><button type="button" data-step="1" aria-label="'+name+' 加一個名額"'+(n===null||n>=99?' disabled':off)+'>＋</button></div>'+
-      '<div class="meta"><span class="strings" aria-hidden="true">'+Array.from({length:SIZE},(_,k)=>'<i'+(k<taken?' class="on"':'')+'></i>').join('')+'</span><span>'+esc(c.teacher+(c.type==='winter'?'・'+c.day:''))+'</span>'+(count?'<button type="button" class="names" aria-label="查看 '+name+' 的報名名單">名單 '+count+' 人 ›</button>':count===0?'<span>尚無報名</span>':'')+'</div>'+
+      '<div class="meta"><span class="strings" aria-hidden="true">'+Array.from({length:SIZE},(_,k)=>'<i'+(k<taken?' class="on"':'')+'></i>').join('')+'</span><div class="info"><span>'+esc(c.teacher+(c.type==='winter'?'・'+c.day:''))+'</span>'+(count?'<button type="button" class="names" aria-label="查看 '+name+' 的報名名單">名單 '+count+' 人 ›</button>':count===0?'<span>尚無報名</span>':'')+'</div></div>'+
       '<button type="button" class="toggle"'+off+'>'+(n===0?'額滿・重新開放':'設為額滿')+'</button></div>'}).join('')+'</div></section>').join('')||'<p class="empty">目前沒有額滿的班級。</p>';
   // 開課日符合本期、卻對不到班級的報名，提醒人工確認
   const lost=rows?rows.filter(r=>r['報名類型']==='團體班'&&!isTest(r)&&!classOf(r)&&(starts.has(monthDay(r['開課日']))||!monthDay(r['開課日'])&&date(r)>=Date.now()-45*864e5)).length:0;

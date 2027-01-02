@@ -194,7 +194,12 @@ test('合併頁：名單對應班級、依名單帶入、手動調整過的不�
     for (const view of ['classes', 'people']) {
       await page.click(`[data-view=${view}]`);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), name + view);
+      if (view === 'classes') assert.deepEqual(await page.locator('.class').evaluateAll(list => list.filter(el => { // 同一列的文字不可互相重疊
+        const boxes = [...el.querySelectorAll('time,b,.step,.strings,.info>*,.toggle')].map(x => x.getBoundingClientRect());
+        return boxes.some((p, i) => boxes.slice(i + 1).some(q => p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom - 1 && q.top < p.bottom - 1));
+      }).map(el => el.textContent)), [], name);
       if (SHOTS) await page.screenshot({ path: `${SHOTS}/en-${name}-${view}.png` });
+      if (SHOTS && view === 'classes') await page.locator('.day').last().screenshot({ path: `${SHOTS}/winter-${name}.png` });
     }
   }
   assert.deepEqual(page.errors, []); await page.context().close();
