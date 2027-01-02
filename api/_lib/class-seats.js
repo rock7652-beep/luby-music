@@ -1,23 +1,35 @@
+import crypto from 'node:crypto';
 import '../../assets/class-schedule.js';
 import { hasSameOrigin, hasValidAdminSession, noStoreJson } from './admin-session.js';
 
 const currentScope = () => process.env.VERCEL_ENV === 'production' ? 'production' : 'preview';
 const findClass = key => globalThis.LUBY_CLASSES.find(c => globalThis.LUBY_CLASS_KEY(c) === key);
 
-// 報名送出前的最後檢查。名額服務中斷時沿用班表預設值，不讓報名整個停擺。
-export async function classIsFull(rpc, body, timeout = 3000) {
+const labelOf = c => `${c.day} ${c.time} ${c.name}（${c.teacher}）`;
+
+// 報名送出前先扣名額。名額服務中斷時沿用班表預設值，不讓報名整個停擺。
+export async function reserveSeat(rpc, body, timeout = 4000) {
   const key = globalThis.LUBY_CLASS_KEY({ startDate: body.classStartDate, day: body.classDay, time: body.classTime, teacher: body.classTeacher });
-  const fallback = findClass(key)?.seats === 0;
+  const target = findClass(key), none = async () => {};
+  if (!target) return { full: false, seats: null, release: none };
+  const person = crypto.createHmac('sha256', process.env.ADMIN_SESSION_SECRET || 'luby')
+    .update(String(body.phone) + '|' + String(body.name).replace(/\s+/g, '')).digest('hex');
+  const common = { p_scope: currentScope(), p_key: key, p_label: labelOf(target) };
   let timer;
   try {
-    const rows = await Promise.race([
-      rpc('class_seats_list', { p_scope: currentScope() }),
+    const result = await Promise.race([
+      rpc('class_seats_reserve', { ...common, p_default: target.seats ?? null, p_person: person }),
       new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('timeout')), timeout); })
     ]);
-    return rows?.[key] ? rows[key].seats === 0 : fallback;
+    return {
+      full: result.status === 'full', seats: result.seats,
+      // 只還回這次請求扣的名額
+      release: result.status !== 'ok' ? none : () => rpc('class_seats_release', { ...common, p_person: person })
+        .catch(() => console.error('class seat release failed'))
+    };
   } catch {
     console.error('class seats unavailable');
-    return fallback;
+    return { full: target.seats === 0, seats: null, release: none };
   } finally { clearTimeout(timer); }
 }
 
@@ -43,10 +55,10 @@ export function createClassSeatsHandler(rpc) {
         return noStoreJson(res, 400, { ok: false, code: 'invalid', error: '名額須為 0–99 的整數。' });
       }
       const result = await rpc('class_seats_save', {
-        p_scope: scope, p_key: body.key, p_label: `${target.day} ${target.time} ${target.name}（${target.teacher}）`,
+        p_scope: scope, p_key: body.key, p_label: labelOf(target),
         p_seats: seats, p_default: target.seats ?? null, p_version: version
       });
-      if (result.status !== 'ok') return noStoreJson(res, 409, { ok: false, code: 'conflict', error: '另一台裝置剛更新這個班的名額，已載入最新內容，請確認後再調整。' });
+      if (result.status !== 'ok') return noStoreJson(res, 409, { ok: false, code: 'conflict', error: '這個班的名額剛有變動（新報名或另一台裝置），已載入最新名額，請確認後再調整。' });
       return await list();
     } catch (error) {
       if (error?.status) return noStoreJson(res, error.status, { ok: false, code: error.code, error: error.message });
